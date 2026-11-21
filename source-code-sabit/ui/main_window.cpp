@@ -104,25 +104,46 @@ MainWindow::MainWindow(app::AppController& controller, QWidget* parent)
         status_bar_->update_ephemeris_badge(site.latitude, site.longitude, phen.moon.altitude_deg);
     }
 
-    // Auto-init AI model with absolute path resolution
+    // Auto-init AI model with absolute path resolution (default: YOLOv8s Primary)
     QString app_dir = QCoreApplication::applicationDirPath();
-    std::string model_p = (app_dir + "/models/hilal_v1.onnx").toStdString();
+    std::string model_p = (app_dir + "/models/hilal/yolov8s/hilal_yolov8s_640.onnx").toStdString();
     std::string manifest_p = (app_dir + "/models/manifest.json").toStdString();
     if (!std::filesystem::exists(model_p)) {
-        model_p = "models/hilal_v1.onnx";
+        model_p = "models/hilal/yolov8s/hilal_yolov8s_640.onnx";
         manifest_p = "models/manifest.json";
     }
-    controller_.init_ai(model_p, manifest_p);
+    auto ai_init_res = controller_.init_ai(model_p, manifest_p);
+    if (!ai_init_res.is_ok()) {
+        // Fallback to legacy model path if v2 deployment directory is absent
+        std::string legacy_p = (app_dir + "/models/hilal_v1.onnx").toStdString();
+        if (!std::filesystem::exists(legacy_p)) legacy_p = "models/hilal_v1.onnx";
+        controller_.init_ai(legacy_p, manifest_p);
+    }
     load_persisted_settings();
 
+    auto active_prof = controller_.active_ai_profile();
+    if (btn_ai_toggle_) {
+        bool is_id_boot = (Translator::instance().language() == Language::Indonesian);
+        btn_ai_toggle_->setToolTip(is_id_boot
+            ? QString("Nyalakan / Matikan Deteksi AI Real-time\nModel aktif: %1 (Conf %2 | NMS %3)\nGanti model di File -> Settings -> Hardware & AI")
+                  .arg(QString::fromStdString(active_prof.display_name))
+                  .arg(controller_.ai_conf_threshold(), 0, 'f', 2)
+                  .arg(controller_.ai_nms_threshold(), 0, 'f', 2)
+            : QString("Toggle Real-time AI Hilal Detection Pipeline\nActive Model: %1 (Conf %2 | NMS %3)\nSwitch models in File -> Settings -> Hardware & AI")
+                  .arg(QString::fromStdString(active_prof.display_name))
+                  .arg(controller_.ai_conf_threshold(), 0, 'f', 2)
+                  .arg(controller_.ai_nms_threshold(), 0, 'f', 2));
+    }
     auto boot_site = controller_.observer_site();
     SABIT_LOG_INFO("[System] Sabit Initialized: Version=v" + std::string(SABIT_CURRENT_VERSION) +
                    " Arch=x64 Engine=NativeQt6");
     SABIT_LOG_INFO("[Ephemeris] Site=" + boot_site.name +
                    " Lat=" + std::to_string(boot_site.latitude) +
                    " Lon=" + std::to_string(boot_site.longitude));
-    SABIT_LOG_INFO("[AI] Telemetry Ready: Model=hilal_v1.onnx Threshold=" +
-                   std::to_string(ai_conf_spin_ ? ai_conf_spin_->value() : 0.40));
+    SABIT_LOG_INFO("[AI] Telemetry Ready: ActiveModel=" + active_prof.id +
+                   " Path=" + active_prof.model_path +
+                   " Conf=" + std::to_string(controller_.ai_conf_threshold()) +
+                   " NMS=" + std::to_string(controller_.ai_nms_threshold()));
 
     if (QGuiApplication::platformName() != "offscreen") {
         QTimer::singleShot(3000, this, [this]() {
@@ -682,7 +703,9 @@ void MainWindow::create_toolbars() {
     btn_ai_toggle_->setObjectName("AiToggle");
     btn_ai_toggle_->setIcon(themed_icon("sync.svg", colors.text, 14));
     btn_ai_toggle_->setText(tr_str("ai_off"));
-    btn_ai_toggle_->setToolTip(is_id ? "Nyalakan / Matikan Deteksi AI Real-time" : "Toggle Real-time AI Hilal Detection Pipeline");
+    btn_ai_toggle_->setToolTip(is_id
+        ? "Nyalakan / Matikan Deteksi AI Real-time\nUbah model AI (YOLOv8s / YOLOv8n) di File -> Settings -> Hardware & AI"
+        : "Toggle Real-time AI Hilal Detection Pipeline\nSwitch AI model (YOLOv8s / YOLOv8n) in File -> Settings -> Hardware & AI");
     btn_ai_toggle_->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     btn_ai_toggle_->setCursor(Qt::PointingHandCursor);
     btn_ai_toggle_->setFixedHeight(24);
@@ -709,7 +732,7 @@ void MainWindow::create_toolbars() {
     ai_conf_spin_->setRange(0.05, 0.95);
     ai_conf_spin_->setSingleStep(0.05);
     ai_conf_spin_->setDecimals(2);
-    ai_conf_spin_->setValue(0.40);
+    ai_conf_spin_->setValue(0.30);
     ai_conf_spin_->setFixedSize(58, 24);
     ai_conf_spin_->setToolTip(is_id ? "Ambang Batas Kepercayaan AI (0.05 - 0.95)" : "AI Detection Confidence Threshold (0.05 - 0.95)");
     connect(ai_conf_spin_, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this](double val) {
@@ -750,7 +773,7 @@ void MainWindow::setup_central_layout() {
     // Right Sidebar Wrapper (Pinned Header + Scrollable Cards)
     auto right_sidebar = new QWidget(this);
     right_sidebar->setObjectName("RightContainer");
-    right_sidebar->setMinimumWidth(365);
+    right_sidebar->setMinimumWidth(380);
     right_sidebar->setMaximumWidth(520);
     auto sidebar_vbox = new QVBoxLayout(right_sidebar);
     sidebar_vbox->setContentsMargins(0, 0, 0, 0);
@@ -786,35 +809,35 @@ void MainWindow::setup_central_layout() {
     right_layout->setContentsMargins(6, 2, 6, 6);
     right_layout->setSpacing(5);
 
-    // 1. Live Histogram (Card 1)
-    hist_sec_ = new CollapsibleSection(tr_str("live_histogram"), right_container);
-    histogram_widget_ = new HistogramWidget(hist_sec_);
-    hist_sec_->set_content(histogram_widget_);
-    right_layout->addWidget(hist_sec_);
-
-    // 2. Astronomy and Ephemeris (Card 2)
+    // 1. Astronomy and Ephemeris (Card 1)
     eph_sec_ = new CollapsibleSection(tr_str("astronomy_ephemeris"), right_container);
     ephemeris_panel_ = new EphemerisPanel(eph_sec_);
     eph_sec_->set_content(ephemeris_panel_);
     right_layout->addWidget(eph_sec_);
 
-    // 3. Camera and Exposure (Card 3)
+    // 2. Camera and Exposure (Card 2)
     cam_exp_sec_ = new CollapsibleSection(tr_str("camera_exposure"), right_container);
     camera_panel_ = new CameraPanel(cam_exp_sec_);
     cam_exp_sec_->set_content(camera_panel_->exposure_widget());
     right_layout->addWidget(cam_exp_sec_);
 
-    // 4. Gain and White Balance (Card 4)
+    // 3. Gain and White Balance (Card 3)
     gain_wb_sec_ = new CollapsibleSection(tr_str("gain_wb"), right_container);
     gain_wb_sec_->set_content(camera_panel_->gain_wb_widget());
     right_layout->addWidget(gain_wb_sec_);
 
-    // 5. Image Processing & Stacking (Card 5 - expanded by default for full visibility)
+    // 4. Image Processing & Stacking (Card 4 - expanded by default for full visibility)
     proc_sec_ = new CollapsibleSection(tr_str("processing_stacking"), right_container);
     processing_panel_ = new ProcessingPanel(proc_sec_);
     proc_sec_->set_content(processing_panel_);
     proc_sec_->set_collapsed(false);
     right_layout->addWidget(proc_sec_);
+
+    // 5. Live Histogram (Card 5 - directly above System Log)
+    hist_sec_ = new CollapsibleSection(tr_str("live_histogram"), right_container);
+    histogram_widget_ = new HistogramWidget(hist_sec_);
+    hist_sec_->set_content(histogram_widget_);
+    right_layout->addWidget(hist_sec_);
 
     // 6. System Log (Card 6 - collapsed)
     log_sec_ = new CollapsibleSection(tr_str("system_log"), right_container);
@@ -990,7 +1013,14 @@ void MainWindow::on_reset_to_defaults_clicked() {
     if (act_crosshair_) act_crosshair_->setChecked(false);
     if (btn_grid_) btn_grid_->setChecked(false);
     if (act_grid_) act_grid_->setChecked(false);
-    if (ai_conf_spin_) ai_conf_spin_->setValue(0.40);
+    on_ai_model_changed("yolov8s");
+    if (ai_conf_spin_) {
+        ai_conf_spin_->blockSignals(true);
+        ai_conf_spin_->setValue(0.30);
+        ai_conf_spin_->blockSignals(false);
+    }
+    controller_.set_ai_conf_threshold(0.30f);
+    controller_.set_ai_nms_threshold(0.45f);
     if (video_widget_) {
         video_widget_->set_show_crosshair(false);
         video_widget_->set_show_grid(false);
@@ -1912,13 +1942,27 @@ void MainWindow::load_persisted_settings() {
         }
     }
 
-    // 3. AI confidence
+    // 3. AI model & thresholds
     if (root.contains("ai") && root["ai"].isObject()) {
         QJsonObject ai_obj = root["ai"].toObject();
-        if (ai_obj.contains("confidence") && ai_conf_spin_) {
-            double c = ai_obj["confidence"].toDouble(0.40);
+        const bool has_v2_model = ai_obj.contains("active_model");
+        const QString legacy_model = ai_obj.value("model").toString();
+        const bool is_legacy_v1 = (!has_v2_model && legacy_model.contains("hilal_v1"));
+
+        if (has_v2_model) {
+            QString req_id = ai_obj["active_model"].toString("yolov8s").trimmed();
+            if (!req_id.isEmpty() && req_id.toStdString() != controller_.active_ai_profile().id) {
+                on_ai_model_changed(req_id);
+            }
+        }
+        if (!is_legacy_v1 && ai_obj.contains("confidence") && ai_conf_spin_) {
+            double c = ai_obj["confidence"].toDouble(static_cast<double>(controller_.ai_conf_threshold()));
             ai_conf_spin_->setValue(c);
             controller_.set_ai_conf_threshold(static_cast<float>(c));
+        }
+        if (!is_legacy_v1 && ai_obj.contains("nms_iou")) {
+            controller_.set_ai_nms_threshold(static_cast<float>(
+                ai_obj["nms_iou"].toDouble(static_cast<double>(controller_.ai_nms_threshold()))));
         }
     }
 
@@ -1984,10 +2028,13 @@ void MainWindow::save_persisted_settings() {
     if (processing_panel_) root["phase_correlation_align"] = processing_panel_->is_align_enabled();
 
     // AI
+    auto ai_prof = controller_.active_ai_profile();
     QJsonObject ai;
-    ai["model"] = "models/hilal_v1.onnx";
-    ai["confidence"] = ai_conf_spin_ ? ai_conf_spin_->value() : 0.40;
-    ai["provider"] = "cpu";
+    ai["active_model"] = QString::fromStdString(ai_prof.id);
+    ai["model"] = QString::fromStdString(ai_prof.model_path);
+    ai["confidence"] = ai_conf_spin_ ? ai_conf_spin_->value() : static_cast<double>(ai_prof.confidence_threshold);
+    ai["nms_iou"] = static_cast<double>(controller_.ai_nms_threshold());
+    ai["provider"] = QString::fromStdString(controller_.ai_execution_provider());
     root["ai"] = ai;
 
     QString app_dir = QCoreApplication::applicationDirPath();
@@ -2006,15 +2053,81 @@ void MainWindow::save_persisted_settings() {
     }
 }
 
+void MainWindow::on_ai_model_changed(const QString& model_id) {
+    const QString id_trimmed = model_id.trimmed();
+    if (id_trimmed.isEmpty()) return;
+
+    const bool was_ai_on = (current_ai_state_ == AiButtonState::On || controller_.is_ai_enabled());
+    if (was_ai_on) {
+        update_ai_toolbar_button(AiButtonState::Loading);
+    }
+
+    auto res = controller_.set_active_ai_model(id_trimmed.toStdString());
+    if (res.is_ok()) {
+        const auto& prof = res.value();
+        if (ai_conf_spin_) {
+            ai_conf_spin_->blockSignals(true);
+            ai_conf_spin_->setValue(static_cast<double>(prof.confidence_threshold));
+            ai_conf_spin_->blockSignals(false);
+        }
+        update_ai_toolbar_button(controller_.is_ai_enabled() ? AiButtonState::On : AiButtonState::Off);
+        if (btn_ai_toggle_) {
+            bool is_id = (Translator::instance().language() == Language::Indonesian);
+            btn_ai_toggle_->setToolTip(is_id
+                ? QString("Nyalakan / Matikan Deteksi AI Real-time\nModel aktif: %1 (Conf %2 | NMS %3)\nGanti model di File -> Settings -> Hardware & AI")
+                      .arg(QString::fromStdString(prof.display_name))
+                      .arg(prof.confidence_threshold, 0, 'f', 2)
+                      .arg(prof.nms_iou, 0, 'f', 2)
+                : QString("Toggle Real-time AI Hilal Detection Pipeline\nActive Model: %1 (Conf %2 | NMS %3)\nSwitch models in File -> Settings -> Hardware & AI")
+                      .arg(QString::fromStdString(prof.display_name))
+                      .arg(prof.confidence_threshold, 0, 'f', 2)
+                      .arg(prof.nms_iou, 0, 'f', 2));
+        }
+
+        SABIT_LOG_INFO("[AI] Active model switched: id=" + prof.id +
+                       " name=" + prof.display_name +
+                       " conf=" + std::to_string(prof.confidence_threshold) +
+                       " nms=" + std::to_string(prof.nms_iou));
+
+        if (video_widget_) {
+            bool is_id = (Translator::instance().language() == Language::Indonesian);
+            QString msg = is_id
+                ? QString("Model AI aktif: %1 (Conf %2, NMS %3)")
+                      .arg(QString::fromStdString(prof.display_name))
+                      .arg(prof.confidence_threshold, 0, 'f', 2)
+                      .arg(prof.nms_iou, 0, 'f', 2)
+                : QString("Active AI Model: %1 (Conf %2, NMS %3)")
+                      .arg(QString::fromStdString(prof.display_name))
+                      .arg(prof.confidence_threshold, 0, 'f', 2)
+                      .arg(prof.nms_iou, 0, 'f', 2);
+            video_widget_->show_toast(msg);
+        }
+    } else {
+        update_ai_toolbar_button(was_ai_on ? AiButtonState::On : AiButtonState::Off);
+        SABIT_LOG_ERROR("[AI] Failed to switch model to '" + id_trimmed.toStdString() + "': " + res.error().message);
+        if (video_widget_) {
+            video_widget_->show_toast(QString("Failed to load model %1: %2")
+                .arg(id_trimmed)
+                .arg(QString::fromStdString(res.error().message)));
+        }
+    }
+}
+
 void MainWindow::on_open_settings_clicked() {
-    double cur_conf = ai_conf_spin_ ? ai_conf_spin_->value() : 0.40;
+    double cur_conf = ai_conf_spin_ ? ai_conf_spin_->value() : static_cast<double>(controller_.ai_conf_threshold());
     bool align_en = processing_panel_ ? processing_panel_->is_align_enabled() : true;
     QString cur_cap_dir = QString::fromStdString(controller_.captures_dir());
-    SettingsDialog dlg(controller_.observer_site(), cur_conf, align_en, cur_cap_dir, this);
+    QString cur_model_id = QString::fromStdString(controller_.active_ai_profile().id);
+    SettingsDialog dlg(controller_.observer_site(), cur_conf, align_en, cur_cap_dir, cur_model_id, this);
     if (dlg.exec() == QDialog::Accepted) {
         ThemeManager::instance().apply_theme(qApp, dlg.selected_theme());
         Translator::instance().set_language(dlg.selected_language());
         controller_.set_observer_site(dlg.selected_site());
+
+        const QString sel_model = dlg.selected_ai_model();
+        if (!sel_model.isEmpty() && sel_model.toStdString() != controller_.active_ai_profile().id) {
+            on_ai_model_changed(sel_model);
+        }
         controller_.set_ai_conf_threshold(static_cast<float>(dlg.selected_ai_conf()));
         controller_.enable_stack_alignment(dlg.selected_align_enabled());
 
@@ -2024,7 +2137,22 @@ void MainWindow::on_open_settings_clicked() {
         }
 
         if (ai_conf_spin_) {
+            ai_conf_spin_->blockSignals(true);
             ai_conf_spin_->setValue(dlg.selected_ai_conf());
+            ai_conf_spin_->blockSignals(false);
+        }
+        if (btn_ai_toggle_) {
+            auto active_prof = controller_.active_ai_profile();
+            bool is_id_tip = (Translator::instance().language() == Language::Indonesian);
+            btn_ai_toggle_->setToolTip(is_id_tip
+                ? QString("Nyalakan / Matikan Deteksi AI Real-time\nModel aktif: %1 (Conf %2 | NMS %3)\nGanti model di File -> Settings -> Hardware & AI")
+                      .arg(QString::fromStdString(active_prof.display_name))
+                      .arg(controller_.ai_conf_threshold(), 0, 'f', 2)
+                      .arg(controller_.ai_nms_threshold(), 0, 'f', 2)
+                : QString("Toggle Real-time AI Hilal Detection Pipeline\nActive Model: %1 (Conf %2 | NMS %3)\nSwitch models in File -> Settings -> Hardware & AI")
+                      .arg(QString::fromStdString(active_prof.display_name))
+                      .arg(controller_.ai_conf_threshold(), 0, 'f', 2)
+                      .arg(controller_.ai_nms_threshold(), 0, 'f', 2));
         }
         if (format_combo_) {
             int fmt_idx = format_combo_->findText(dlg.selected_default_format());
@@ -2045,14 +2173,14 @@ void MainWindow::on_about_clicked() {
     if (is_id) {
         QMessageBox::about(this, "Tentang Sabit",
             "<h3>Sabit \xe2\x80\x94 Presisi Otomatis Pengamatan Hilal</h3>"
-            "<p>Versi 1.0.1 (Native C++20 / Qt6)</p>"
+            "<p>Versi 1.1.1 (Native C++20 / Qt6)</p>"
             "<p>Aplikasi observasi dan pembuktian rukyatul hilal terintegrasi dengan pemrosesan citra 16-bit, "
             "plate solving astrometri bintang, kalkulasi astronomi toposentrik presisi, dan deteksi kecerdasan buatan (YOLO AI) berbasis ONNX Runtime.</p>"
             "<p>Dikembangkan untuk mendukung sidang isbat dan riset ilmu falak di Indonesia.</p>");
     } else {
         QMessageBox::about(this, "About Sabit",
             "<h3>Sabit \xe2\x80\x94 Automated Precision for Lunar Sighting</h3>"
-            "<p>Version 1.0.1 (Native C++20 / Qt6)</p>"
+            "<p>Version 1.1.1 (Native C++20 / Qt6)</p>"
             "<p>Integrated crescent sighting observation application with 16-bit image processing, "
             "astrometric star plate solving, precision topocentric astronomical calculations, and ONNX Runtime YOLO AI detection.</p>"
             "<p>Developed for astronomical research and lunar crescent verification.</p>");

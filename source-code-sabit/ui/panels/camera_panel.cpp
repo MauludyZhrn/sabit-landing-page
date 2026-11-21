@@ -35,6 +35,8 @@ void CameraPanel::create_exposure_ui() {
 
     driver_info_lbl_ = new MarqueeLabel("Driver: Standby (No Camera)", exposure_container_);
     driver_info_lbl_->setObjectName("FieldLabel");
+    driver_info_lbl_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    driver_info_lbl_->setMinimumWidth(0);
     layout->addWidget(driver_info_lbl_);
 
     // Row 1: Exposure label + Numeric SpinBox (ms) + LX Mode checkbox (SharpCap Reference Image 1)
@@ -589,7 +591,9 @@ void CameraPanel::set_caps(const camera::CameraCaps& caps) {
 
     if (driver_info_lbl_) {
         QString drv = QString::fromStdString(caps.driver).toUpper();
-        QString mode = caps.is_color ? "RGB Color" : "Mono 16-bit";
+        QString mode = (caps.bayer != core::BayerPattern::None)
+            ? QString("Color (%1)").arg(core::bayer_pattern_to_string(caps.bayer))
+            : (caps.is_color ? "RGB Color" : "Mono 16-bit");
         QString hw_str = caps.capabilities.has_hardware_exposure ? "HW-Exp" : "SW-Trim";
         driver_info_lbl_->setText(QString("%1 [%2 | %3 | %4 | %5x%6]")
             .arg(QString::fromStdString(caps.model))

@@ -19,6 +19,8 @@ SettingsDialog::SettingsDialog(
     const astro::Site& current_site,
     double current_ai_conf,
     bool align_enabled,
+    const QString& current_capture_dir,
+    const QString& current_ai_model,
     QWidget* parent)
     : QDialog(parent) {
     const bool is_id = (Translator::instance().language() == Language::Indonesian);
@@ -280,7 +282,7 @@ SettingsDialog::SettingsDialog(
     tabs_->addTab(astro_tab, is_id ? "Kriteria Astro" : "Astro Criteria");
 
     // =========================================================================
-    // TAB 5: Hardware/Guiding
+    // TAB 5: Hardware & AI
     // =========================================================================
     auto* hw_tab = new QWidget(this);
     auto* hw_layout = new QVBoxLayout(hw_tab);
@@ -304,6 +306,17 @@ SettingsDialog::SettingsDialog(
     fov_spin_->setValue(2.00);
     fov_spin_->setFixedWidth(160);
 
+    ai_model_combo_ = new QComboBox(hw_tab);
+    ai_model_combo_->setObjectName("SettingsAiModelCombo");
+    ai_model_combo_->setFixedWidth(280);
+    ai_model_combo_->addItem("YOLOv8s (Primary - Recommended)", "yolov8s");
+    ai_model_combo_->addItem("YOLOv8n (Lightweight Alternative)", "yolov8n");
+    const QString normalized_model = current_ai_model.trimmed().isEmpty() ? QString("yolov8s") : current_ai_model.trimmed();
+    int model_idx = ai_model_combo_->findData(normalized_model);
+    if (model_idx >= 0) {
+        ai_model_combo_->setCurrentIndex(model_idx);
+    }
+
     ai_conf_spin_ = new QDoubleSpinBox(hw_tab);
     ai_conf_spin_->setLocale(QLocale::c());
     ai_conf_spin_->setRange(0.05, 0.95);
@@ -312,10 +325,38 @@ SettingsDialog::SettingsDialog(
     ai_conf_spin_->setValue(current_ai_conf);
     ai_conf_spin_->setFixedWidth(160);
 
+    ai_model_info_lbl_ = new QLabel(hw_tab);
+    ai_model_info_lbl_->setObjectName("FieldLabel");
+    ai_model_info_lbl_->setWordWrap(true);
+
+    auto update_ai_model_hint = [this, is_id](const QString& model_id) {
+        if (!ai_model_info_lbl_) return;
+        if (model_id == "yolov8n") {
+            ai_model_info_lbl_->setText(is_id
+                ? "Profil YOLOv8n Nano: 640x640 RGB | Default Conf: 0.75 | NMS IoU: 0.45 | Model ringan untuk latensi CPU lebih cepat."
+                : "YOLOv8n Nano Profile: 640x640 RGB | Default Conf: 0.75 | NMS IoU: 0.45 | Lightweight model for faster CPU latency.");
+        } else {
+            ai_model_info_lbl_->setText(is_id
+                ? "Profil YOLOv8s Small: 640x640 RGB | Default Conf: 0.30 | NMS IoU: 0.45 | Akurasi utama terkalibrasi untuk sabit tipis."
+                : "YOLOv8s Small Profile: 640x640 RGB | Default Conf: 0.30 | NMS IoU: 0.45 | Primary calibrated model for thin crescents.");
+        }
+    };
+    update_ai_model_hint(ai_model_combo_->currentData().toString());
+
+    connect(ai_model_combo_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, update_ai_model_hint](int) {
+        const QString mid = ai_model_combo_->currentData().toString();
+        update_ai_model_hint(mid);
+        if (ai_conf_spin_) {
+            ai_conf_spin_->setValue(mid == "yolov8n" ? 0.75 : 0.30);
+        }
+    });
+
     hw_form->addRow(is_id ? "Metode Penyelarasan Gerak:" : "Motion Alignment Engine:", align_mode_combo_);
     hw_form->addRow(is_id ? "Estimasi Medan Pandang (FOV Plate Solve):" : "Plate Solver FOV Estimate:", fov_spin_);
+    hw_form->addRow(is_id ? "Model Deteksi AI Hilal:" : "AI Hilal Detection Model:", ai_model_combo_);
     hw_form->addRow(is_id ? "Ambang Kepercayaan Deteksi AI:" : "AI Detection Confidence Threshold:", ai_conf_spin_);
     hw_layout->addLayout(hw_form);
+    hw_layout->addWidget(ai_model_info_lbl_);
 
     auto_align_check_ = new QCheckBox(
         is_id ? "Selaraskan pergeseran citra otomatis selama Live Stacking (Phase Correlation)"
@@ -325,7 +366,7 @@ SettingsDialog::SettingsDialog(
     hw_layout->addWidget(auto_align_check_);
     hw_layout->addStretch(1);
 
-    tabs_->addTab(hw_tab, "Hardware/Guiding");
+    tabs_->addTab(hw_tab, "Hardware & AI");
 
     // =========================================================================
     // TAB 6: Saving Filenames
@@ -352,7 +393,7 @@ SettingsDialog::SettingsDialog(
     auto* dir_hbox = new QHBoxLayout(dir_row);
     dir_hbox->setContentsMargins(0, 0, 0, 0);
     dir_hbox->setSpacing(6);
-    capture_dir_edit_ = new QLineEdit("sessions", dir_row);
+    capture_dir_edit_ = new QLineEdit(current_capture_dir.isEmpty() ? "Captures" : current_capture_dir, dir_row);
     auto* browse_dir_btn = new QPushButton(tr_str("browse"), dir_row);
     connect(browse_dir_btn, &QPushButton::clicked, this, [this]() {
         QString dir = QFileDialog::getExistingDirectory(this, tr_str("browse"), capture_dir_edit_->text());
@@ -361,10 +402,24 @@ SettingsDialog::SettingsDialog(
     dir_hbox->addWidget(capture_dir_edit_, 1);
     dir_hbox->addWidget(browse_dir_btn);
 
+    auto* log_row = new QWidget(save_tab);
+    auto* log_hbox = new QHBoxLayout(log_row);
+    log_hbox->setContentsMargins(0, 0, 0, 0);
+    log_hbox->setSpacing(6);
+    log_dir_edit_ = new QLineEdit("logs", log_row);
+    auto* browse_log_btn = new QPushButton(tr_str("browse"), log_row);
+    connect(browse_log_btn, &QPushButton::clicked, this, [this]() {
+        QString dir = QFileDialog::getExistingDirectory(this, tr_str("browse"), log_dir_edit_->text());
+        if (!dir.isEmpty()) log_dir_edit_->setText(dir);
+    });
+    log_hbox->addWidget(log_dir_edit_, 1);
+    log_hbox->addWidget(browse_log_btn);
+
     filename_tpl_edit_ = new QLineEdit("Sabit_{target}_{date}_{time}", save_tab);
 
     save_form->addRow(is_id ? "Format Berkas Perekaman:" : "Default Recording Format:", default_fmt_combo_);
-    save_form->addRow(is_id ? "Direktori Penyimpanan Sesi:" : "Default Capture Directory:", dir_row);
+    save_form->addRow(is_id ? "Direktori Utama Sesi & Capture:" : "Primary Captures Directory:", dir_row);
+    save_form->addRow(is_id ? "Subfolder / Folder Data Log:" : "Data Log Subfolder:", log_row);
     save_form->addRow(is_id ? "Pola Penamaan Berkas:" : "Filename Prefix Template:", filename_tpl_edit_);
     save_layout->addLayout(save_form);
 
@@ -375,13 +430,20 @@ SettingsDialog::SettingsDialog(
     save_fits_hdr_check_->setChecked(true);
 
     log_csv_check_ = new QCheckBox(
-        is_id ? "Catat hasil deteksi AI Hilal secara otomatis ke berkas CSV"
-              : "Automatically record AI crescent detections to session CSV log",
+        is_id ? "Catat hasil deteksi AI Hilal dan bounding box secara otomatis ke CSV"
+              : "Automatically record AI crescent detections & bounding boxes to CSV",
         save_tab);
     log_csv_check_->setChecked(true);
 
+    separate_folders_check_ = new QCheckBox(
+        is_id ? "Kelompokkan setiap hasil capture ke subfolder berbeda dalam 1 session"
+              : "Organize each capture into distinct subfolder within 1 session",
+        save_tab);
+    separate_folders_check_->setChecked(true);
+
     save_layout->addWidget(save_fits_hdr_check_);
     save_layout->addWidget(log_csv_check_);
+    save_layout->addWidget(separate_folders_check_);
     save_layout->addStretch(1);
 
     tabs_->addTab(save_tab, is_id ? "Penamaan Berkas" : "Saving Filenames");
@@ -481,7 +543,8 @@ void SettingsDialog::on_reset_defaults() {
     pressure_spin_->setValue(1010.0);
     temp_spin_->setValue(28.0);
     fov_spin_->setValue(2.00);
-    ai_conf_spin_->setValue(0.40);
+    if (ai_model_combo_) ai_model_combo_->setCurrentIndex(0);
+    ai_conf_spin_->setValue(0.30);
     auto_align_check_->setChecked(true);
     default_fmt_combo_->setCurrentIndex(0);
     capture_dir_edit_->setText("sessions");
@@ -508,10 +571,15 @@ void SettingsDialog::on_export_settings() {
     obj["elevation_m"] = elev_spin_->value();
     obj["camera_exposure"] = default_exp_spin_->value() * 1000.0;
     obj["camera_gain"] = default_gain_spin_->value();
+    obj["ai_model"] = selected_ai_model();
     obj["ai_confidence"] = ai_conf_spin_->value();
     obj["phase_correlation_align"] = auto_align_check_->isChecked();
     obj["default_format"] = default_fmt_combo_->currentText();
     obj["capture_dir"] = capture_dir_edit_->text();
+    obj["log_dir"] = log_dir_edit_->text();
+    obj["filename_template"] = filename_tpl_edit_->text();
+    obj["log_csv"] = log_csv_check_->isChecked();
+    obj["separate_folders"] = separate_folders_check_->isChecked();
 
     QFile file(path);
     if (file.open(QIODevice::WriteOnly)) {
@@ -543,8 +611,17 @@ void SettingsDialog::on_import_settings() {
     if (obj.contains("elevation_m")) elev_spin_->setValue(obj["elevation_m"].toDouble(50.0));
     if (obj.contains("camera_exposure")) default_exp_spin_->setValue(obj["camera_exposure"].toDouble(33333.0) / 1000.0);
     if (obj.contains("camera_gain")) default_gain_spin_->setValue(obj["camera_gain"].toDouble(100.0));
-    if (obj.contains("ai_confidence")) ai_conf_spin_->setValue(obj["ai_confidence"].toDouble(0.40));
+    if (obj.contains("ai_model") && ai_model_combo_) {
+        int m_idx = ai_model_combo_->findData(obj["ai_model"].toString("yolov8s").trimmed());
+        if (m_idx >= 0) ai_model_combo_->setCurrentIndex(m_idx);
+    }
+    if (obj.contains("ai_confidence")) ai_conf_spin_->setValue(obj["ai_confidence"].toDouble(0.30));
     if (obj.contains("phase_correlation_align")) auto_align_check_->setChecked(obj["phase_correlation_align"].toBool(true));
+    if (obj.contains("capture_dir")) capture_dir_edit_->setText(obj["capture_dir"].toString("Captures"));
+    if (obj.contains("log_dir")) log_dir_edit_->setText(obj["log_dir"].toString("logs"));
+    if (obj.contains("filename_template")) filename_tpl_edit_->setText(obj["filename_template"].toString("Sabit_{target}_{date}_{time}"));
+    if (obj.contains("log_csv")) log_csv_check_->setChecked(obj["log_csv"].toBool(true));
+    if (obj.contains("separate_folders")) separate_folders_check_->setChecked(obj["separate_folders"].toBool(true));
 
     QMessageBox::information(this,
         is_id ? "Impor Pengaturan" : "Import Settings",
@@ -573,6 +650,10 @@ astro::Site SettingsDialog::selected_site() const {
     return astro::Site{"Semarang", -6.9932, 110.4203, 50.0, 7.0, true};
 }
 
+QString SettingsDialog::selected_ai_model() const {
+    return ai_model_combo_ ? ai_model_combo_->currentData().toString() : QString("yolov8s");
+}
+
 double SettingsDialog::selected_ai_conf() const {
     return ai_conf_spin_->value();
 }
@@ -583,6 +664,26 @@ bool SettingsDialog::selected_align_enabled() const {
 
 QString SettingsDialog::selected_default_format() const {
     return default_fmt_combo_->currentText();
+}
+
+QString SettingsDialog::selected_capture_dir() const {
+    return capture_dir_edit_ ? capture_dir_edit_->text().trimmed() : QString("Captures");
+}
+
+QString SettingsDialog::selected_log_dir() const {
+    return log_dir_edit_ ? log_dir_edit_->text().trimmed() : QString("logs");
+}
+
+QString SettingsDialog::selected_filename_template() const {
+    return filename_tpl_edit_ ? filename_tpl_edit_->text().trimmed() : QString("Sabit_{target}_{date}_{time}");
+}
+
+bool SettingsDialog::selected_log_csv_enabled() const {
+    return log_csv_check_ ? log_csv_check_->isChecked() : true;
+}
+
+bool SettingsDialog::selected_separate_folders_enabled() const {
+    return separate_folders_check_ ? separate_folders_check_->isChecked() : true;
 }
 
 } // namespace sabit::ui

@@ -1562,6 +1562,14 @@ body.drawer-locked {
 .spec-val {
   color: var(--text-hero-primary);
   font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.spec-val--mono {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--text-hero-secondary);
 }
 
 .download-actions-stack {

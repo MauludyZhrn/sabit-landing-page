@@ -32,6 +32,13 @@ public:
     explicit MainWindow(app::AppController& controller, QWidget* parent = nullptr);
     ~MainWindow() override;
 
+    [[nodiscard]] QDoubleSpinBox* ai_conf_selector() const { return ai_conf_spin_; }
+    [[nodiscard]] CollapsibleSection* histogram_section() const { return hist_sec_; }
+    [[nodiscard]] CollapsibleSection* log_section() const { return log_sec_; }
+
+public slots:
+    void on_ai_model_changed(const QString& model_id);
+
 private slots:
     void on_timer_tick();
     void on_connect_camera_clicked();

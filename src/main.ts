@@ -124,6 +124,7 @@ function populateLinks(): void {
   document.querySelectorAll<HTMLAnchorElement>('[data-action="download-installer"]').forEach(el => {
     el.href = APP_CONFIG.windowsInstallerUrl;
     el.setAttribute('download', APP_CONFIG.windowsInstallerFilename);
+    el.setAttribute('rel', 'noopener noreferrer');
   });
 
   // GitHub Repo Links (Official Desktop Application)
@@ -133,7 +134,17 @@ function populateLinks(): void {
     el.setAttribute('rel', 'noopener noreferrer');
   });
 
+  // GitHub Releases Page Links
+  document.querySelectorAll<HTMLAnchorElement>('[data-action="github-releases"]').forEach(el => {
+    el.href = APP_CONFIG.githubReleasesUrl;
+    el.setAttribute('target', '_blank');
+    el.setAttribute('rel', 'noopener noreferrer');
+  });
+
   // Text values
+  document.querySelectorAll<HTMLElement>('[data-value="installer-version"]').forEach(el => {
+    el.textContent = `${APP_CONFIG.appName} v${APP_CONFIG.version} (${APP_CONFIG.edition})`;
+  });
   document.querySelectorAll<HTMLElement>('[data-value="installer-filename"]').forEach(el => {
     el.textContent = APP_CONFIG.windowsInstallerFilename;
   });
@@ -142,6 +153,9 @@ function populateLinks(): void {
   });
   document.querySelectorAll<HTMLElement>('[data-value="installer-arch"]').forEach(el => {
     el.textContent = APP_CONFIG.installerArch;
+  });
+  document.querySelectorAll<HTMLElement>('[data-value="installer-sha256"]').forEach(el => {
+    el.textContent = APP_CONFIG.installerSha256;
   });
   document.querySelectorAll<HTMLElement>('[data-value="lunar-credit"]').forEach(el => {
     el.textContent = APP_CONFIG.lunarDataCredit;
