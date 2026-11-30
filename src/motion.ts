@@ -1,17 +1,17 @@
 // ============================================================================
-// SABIT MOTION DESIGN SYSTEM & ARCHITECTURE (V2 — PHASE 3)
+// SABIT MOTION DESIGN SYSTEM & ARCHITECTURE (V3)
 // Precision Observatory Motion Engine
-// Built with GSAP, ScrollTrigger, and Responsive matchMedia.
-// Section-specific cinematic experiences:
-//   - Astronomical Geometry: Coordinated vector line-drawing & MABIMS spotlight
-//   - Authentic Evidence Showcase: Aperture mask reveal, sequential hotspots, & 3D tilt
-//   - Interactive Workflow: Dual-axis scroll-linked progress track & stage nodes
-//   - Research Roadmap: Branching SVG timeline spine, milestone nodes, & distinct status beacons
-//   - Technical & Download: Precision micro-interactions, tactile buttons, & WCAG 2.2.2 controls
+//   - Lenis: Buttery smooth scroll synchronized with GSAP ScrollTrigger ticker
+//   - GSAP + ScrollTrigger: Word-by-word heading reveals, celestial parallax,
+//     SVG geometry & roadmap connectors, screenshot hotspots, workflow track
+//   - Motion (motion): Card entrance animations (inView + stagger) & spring hover/press
+//   - WCAG 2.2.2 compliant Pause/Play control + prefers-reduced-motion respect
 // ============================================================================
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { animate, hover, inView, press, stagger } from 'motion';
+import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,7 +20,7 @@ gsap.registerPlugin(ScrollTrigger);
 // ---------------------------------------------------------------------------
 export const MOTION_TOKENS = {
   // Scientific Editorial Easings
-  easeEditorial: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  easeEditorial: [0.16, 1, 0.3, 1] as const,
   easeGentle: 'power2.out',
   easeDramatic: 'power3.out',
   easeSpring: 'back.out(1.8)',
@@ -33,9 +33,10 @@ export const MOTION_TOKENS = {
   durCinematic: 0.95,
 
   // Stagger Intervals
+  staggerWord: 0.055,
   staggerTight: 0.06,
+  staggerCard: 0.075,
   staggerStandard: 0.10,
-  staggerGenerous: 0.15,
 
   // Responsive Breakpoints
   mediaDesktop: '(min-width: 1024px)',
@@ -46,6 +47,7 @@ export const MOTION_TOKENS = {
 export interface MotionSystemController {
   toggleMotion: () => boolean;
   isMotionPaused: () => boolean;
+  scrollTo: (target: HTMLElement | string, offset?: number) => void;
   refresh: () => void;
   destroy: () => void;
 }
@@ -57,58 +59,117 @@ export function initMotionSystem(): MotionSystemController {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let userPaused = prefersReduced;
   let mm: gsap.MatchMedia | null = null;
+  let lenis: Lenis | null = null;
+  let lenisTickerFn: ((time: number) => void) | null = null;
+  const motionCleanups: Array<() => void> = [];
 
-  // A. Global Chrome & Navigation Interactions (Always active regardless of motion preference)
-  initScrollProgressBar();
-  initHeaderScrollState();
+  // A. Initialize Lenis Smooth Scroll (synced with GSAP ScrollTrigger)
+  if (!prefersReduced) {
+    lenis = new Lenis({
+      lerp: 0.095,
+      duration: 1.15,
+      smoothWheel: true,
+      touchMultiplier: 1.5,
+      autoRaf: false,
+    });
+
+    lenis.on('scroll', () => {
+      ScrollTrigger.update();
+    });
+
+    lenisTickerFn = (time: number) => {
+      lenis?.raf(time * 1000);
+    };
+    gsap.ticker.add(lenisTickerFn);
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  // B. Global Chrome & Navigation Interactions (Always active regardless of motion preference)
+  initScrollProgressBar(lenis);
+  initHeaderScrollState(lenis);
   initActiveNavObserver();
-  initMobileDrawer();
+  initMobileDrawer(
+    () => lenis?.stop(),
+    () => lenis?.start()
+  );
+  initEvidenceTabs(
+    () => userPaused,
+    () => {
+      lenis?.resize();
+      ScrollTrigger.refresh();
+    }
+  );
   initScreenshotHotspots();
 
-  // B. Progressive Animations (Skip or simplify when user prefers reduced motion)
+  // C. Progressive Animations (Skip when user prefers reduced motion)
   if (!prefersReduced) {
+    // 1. GSAP + ScrollTrigger Word-by-Word Heading Reveals (All Viewports)
+    initWordByWordTitles();
+
+    // 2. Motion Library: Card Entrances (inView) & Spring Hover/Press
+    motionCleanups.push(...initMotionCards(() => userPaused));
+
     mm = gsap.matchMedia();
 
     // -------------------------------------------------------------------------
     // DESKTOP EXPERIENCE (>= 1024px)
-    // Rich 3D perspective, celestial depth parallax, and coordinated reveals
     // -------------------------------------------------------------------------
     mm.add(MOTION_TOKENS.mediaDesktop, () => {
-      // 1. Hero Cinematic Stagger (Never start completely invisible)
+      // Hero Cinematic Stagger (Title words animated inside heroTl)
+      const heroTitleWords = document.querySelectorAll<HTMLElement>('.hero-title .word-reveal-inner');
       const heroTl = gsap.timeline({ defaults: { ease: MOTION_TOKENS.easeDramatic } });
+
+      heroTl.from('.hero-eyebrow', { opacity: 0.3, y: -10, duration: MOTION_TOKENS.durFast });
+
+      if (heroTitleWords.length > 0) {
+        heroTl.fromTo(
+          heroTitleWords,
+          { yPercent: 108, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: MOTION_TOKENS.durStandard,
+            stagger: MOTION_TOKENS.staggerWord,
+            ease: MOTION_TOKENS.easeDramatic,
+            clearProps: 'transform,opacity',
+          },
+          '-=0.18'
+        );
+      } else {
+        heroTl.from('.hero-title', { opacity: 0.3, y: 18, duration: MOTION_TOKENS.durStandard }, '-=0.2');
+      }
+
       heroTl
-        .from('.hero-eyebrow', { opacity: 0.3, y: -10, duration: MOTION_TOKENS.durFast })
-        .from('.hero-title', { opacity: 0.3, y: 18, duration: MOTION_TOKENS.durStandard }, '-=0.2')
-        .from('.hero-lead', { opacity: 0.3, y: 12, duration: MOTION_TOKENS.durStandard }, '-=0.3')
+        .from('.hero-lead', { opacity: 0.3, y: 12, duration: MOTION_TOKENS.durStandard }, '-=0.32')
         .from('.hero-actions .btn-primary, .hero-actions .btn-secondary-dark, .hero-actions .hero-action-tertiary', {
           opacity: 0.4,
           y: 10,
           duration: MOTION_TOKENS.durFast,
-          stagger: MOTION_TOKENS.staggerTight
+          stagger: MOTION_TOKENS.staggerTight,
         }, '-=0.25')
         .from('.hero-badges-capsule .badge-item', {
           opacity: 0.4,
           y: 8,
           duration: MOTION_TOKENS.durFast,
-          stagger: MOTION_TOKENS.staggerTight
+          stagger: MOTION_TOKENS.staggerTight,
         }, '-=0.2')
         .from('.hero-visual-stage', {
           opacity: 0.85,
           scale: 0.96,
           duration: MOTION_TOKENS.durStandard,
-          ease: MOTION_TOKENS.easeGentle
+          ease: MOTION_TOKENS.easeGentle,
         }, '-=0.4');
 
-      // 2. Hero Celestial Parallax Scrub
+      // Hero Celestial Parallax Scrub
       gsap.to('.hero-visual-stage', {
         scrollTrigger: {
           trigger: '.hero-section',
           start: 'top top',
           end: 'bottom top',
-          scrub: 1.0
+          scrub: 1.0,
         },
         y: 45,
-        ease: MOTION_TOKENS.easeLinear
+        ease: MOTION_TOKENS.easeLinear,
       });
 
       gsap.to('.hero-celestial-grid', {
@@ -116,45 +177,43 @@ export function initMotionSystem(): MotionSystemController {
           trigger: '.hero-section',
           start: 'top top',
           end: 'bottom top',
-          scrub: 1.0
+          scrub: 1.0,
         },
         y: -30,
-        ease: MOTION_TOKENS.easeLinear
+        ease: MOTION_TOKENS.easeLinear,
       });
 
-      // 3. Staggered Section Headers Reveal
-      initSectionHeaderReveals();
-
-      // 4. Evidence Section: Cinematic Screenshot Mask Reveal, Sequential Hotspots & 3D Tilt
-      const screenshotStage = document.querySelector<HTMLElement>('.screenshot-stage');
-      if (screenshotStage) {
+      // Evidence Section: Active Screenshot Stage Reveal, Sequential Hotspots & 3D Tilt
+      const primaryStage = document.querySelector<HTMLElement>('#panel-standby .screenshot-stage');
+      if (primaryStage) {
         const evidenceTl = gsap.timeline({
           scrollTrigger: {
-            trigger: screenshotStage,
-            start: 'top 82%',
-            once: true
-          }
+            trigger: primaryStage,
+            start: 'top 84%',
+            once: true,
+          },
         });
 
         evidenceTl
-          .from(screenshotStage, {
-            opacity: 0.8,
-            y: 28,
+          .from(primaryStage, {
+            opacity: 0.82,
+            y: 26,
             scale: 0.985,
             duration: MOTION_TOKENS.durCinematic,
             ease: MOTION_TOKENS.easeGentle,
             onComplete: () => {
-              screenshotStage.classList.add('stage-lit');
-            }
+              primaryStage.classList.add('stage-lit');
+            },
           })
-          .fromTo('.ui-hotspot',
+          .fromTo(
+            '#panel-standby .ui-hotspot',
             { scale: 0, opacity: 0 },
             {
               scale: 1,
               opacity: 1,
               duration: 0.45,
               stagger: 0.08,
-              ease: MOTION_TOKENS.easeSpring
+              ease: MOTION_TOKENS.easeSpring,
             },
             '-=0.35'
           );
@@ -162,7 +221,7 @@ export function initMotionSystem(): MotionSystemController {
         initScreenshot3DTilt();
       }
 
-      // 5. Workflow: Horizontal Progress Track & Sequential Stage Nodes
+      // Workflow: Horizontal Progress Track & Sequential Stage Nodes
       const workflowTimeline = document.querySelector<HTMLElement>('.workflow-timeline');
       const desktopFill = document.querySelector<HTMLElement>('.workflow-desktop-fill');
       const steps = gsap.utils.toArray<HTMLElement>('.workflow-step');
@@ -179,15 +238,12 @@ export function initMotionSystem(): MotionSystemController {
             const p = self.progress;
             desktopFill.style.width = `${Math.max(15, p * 100)}%`;
 
-            // Sequential step highlighting based on progress quartile with state caching
             const activeIdx = Math.min(Math.floor(p * steps.length), steps.length - 1);
             if (activeIdx !== lastActiveIdx) {
               lastActiveIdx = activeIdx;
               steps.forEach((step, idx) => {
-                const isActive = idx === activeIdx;
-                const isPast = idx < activeIdx;
-                step.classList.toggle('active', isActive);
-                step.classList.toggle('completed', isPast);
+                step.classList.toggle('active', idx === activeIdx);
+                step.classList.toggle('completed', idx < activeIdx);
               });
 
               desktopNodes.forEach((node, idx) => {
@@ -195,25 +251,11 @@ export function initMotionSystem(): MotionSystemController {
                 node.classList.toggle('completed', idx < activeIdx);
               });
             }
-          }
-        });
-
-        // Entrance stagger for workflow cards
-        gsap.from(steps, {
-          opacity: 0.8,
-          y: 22,
-          duration: MOTION_TOKENS.durStandard,
-          stagger: 0.10,
-          ease: MOTION_TOKENS.easeGentle,
-          scrollTrigger: {
-            trigger: workflowTimeline,
-            start: 'top 82%',
-            once: true
-          }
+          },
         });
       }
 
-      // 6. Roadmap: Branching SVG Connector Line & Progressive Area Cards
+      // Roadmap: Branching SVG Connector Line & Junction Nodes
       const roadmapBox = document.querySelector<HTMLElement>('.roadmap-timeline-box');
       const connectorLines = document.querySelectorAll<SVGGeometryElement>(
         '.roadmap-stem-line, .roadmap-spine-line, .roadmap-branch-line'
@@ -221,7 +263,6 @@ export function initMotionSystem(): MotionSystemController {
       const connectorCircles = document.querySelectorAll<SVGElement>('.roadmap-node-circle');
 
       if (roadmapBox) {
-        // Pre-measure connector paths
         connectorLines.forEach(line => {
           try {
             const len = line.getTotalLength();
@@ -236,149 +277,98 @@ export function initMotionSystem(): MotionSystemController {
           scrollTrigger: {
             trigger: roadmapBox,
             start: 'top 82%',
-            once: true
-          }
+            once: true,
+          },
         });
 
-        // Step A: Baseline Card Entrance
-        roadmapTl.from('.roadmap-baseline-card', {
-          opacity: 0.8,
-          y: 20,
-          duration: MOTION_TOKENS.durStandard,
-          ease: MOTION_TOKENS.easeGentle
+        connectorLines.forEach((line, idx) => {
+          roadmapTl.to(
+            line,
+            {
+              strokeDashoffset: 0,
+              duration: 0.4,
+              ease: 'power1.out',
+            },
+            idx === 0 ? 0.15 : '-=0.22'
+          );
         });
 
-        // Step B: Draw connecting SVG branches
-        connectorLines.forEach((line) => {
-          roadmapTl.to(line, {
-            strokeDashoffset: 0,
-            duration: 0.4,
-            ease: 'power1.out'
-          }, '-=0.2');
-        });
-
-        // Step C: Pop in junction dots
         if (connectorCircles.length) {
-          roadmapTl.fromTo(connectorCircles,
+          roadmapTl.fromTo(
+            connectorCircles,
             { scale: 0, transformOrigin: 'center center' },
             { scale: 1, duration: 0.35, stagger: 0.05, ease: MOTION_TOKENS.easeSpring },
             '-=0.25'
           );
         }
-
-        // Step D: Stagger reveal the 4 Exploration Cards with subtle architectural bias
-        const roadmapCards = gsap.utils.toArray<HTMLElement>('.roadmap-item-card');
-        roadmapCards.forEach((card, idx) => {
-          const xOffset = idx % 2 === 0 ? -12 : 12;
-          roadmapTl.from(card, {
-            opacity: 0.8,
-            x: xOffset,
-            y: 18,
-            duration: MOTION_TOKENS.durStandard,
-            ease: MOTION_TOKENS.easeGentle
-          }, `-=${idx === 0 ? 0.2 : 0.35}`);
-        });
       }
-
-      // 7. Tech Foundation & Download Section
-      gsap.from('.tech-item', {
-        opacity: 0.8,
-        x: -16,
-        duration: MOTION_TOKENS.durStandard,
-        stagger: MOTION_TOKENS.staggerTight,
-        ease: MOTION_TOKENS.easeGentle,
-        scrollTrigger: {
-          trigger: '.tech-feature-list',
-          start: 'top 85%',
-          once: true
-        }
-      });
-
-      gsap.from('.download-box', {
-        opacity: 0.85,
-        y: 22,
-        duration: MOTION_TOKENS.durStandard,
-        ease: MOTION_TOKENS.easeGentle,
-        scrollTrigger: {
-          trigger: '.download-box',
-          start: 'top 85%',
-          once: true
-        }
-      });
     });
 
     // -------------------------------------------------------------------------
     // TABLET EXPERIENCE (768px – 1023px)
-    // Balanced transitions, restrained parallax, no hover-heavy requirements
     // -------------------------------------------------------------------------
     mm.add(MOTION_TOKENS.mediaTablet, () => {
-      gsap.from('.hero-content > *', {
+      const heroTitleWords = document.querySelectorAll<HTMLElement>('.hero-title .word-reveal-inner');
+      if (heroTitleWords.length > 0) {
+        gsap.fromTo(
+          heroTitleWords,
+          { yPercent: 100, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: MOTION_TOKENS.durStandard,
+            stagger: MOTION_TOKENS.staggerWord,
+            ease: MOTION_TOKENS.easeDramatic,
+            clearProps: 'transform,opacity',
+          }
+        );
+      }
+
+      gsap.from('.hero-eyebrow, .hero-lead, .hero-actions, .hero-badges-capsule', {
         opacity: 0.8,
         y: 14,
         duration: MOTION_TOKENS.durStandard,
         stagger: MOTION_TOKENS.staggerTight,
-        ease: MOTION_TOKENS.easeGentle
+        ease: MOTION_TOKENS.easeGentle,
       });
 
-      initSectionHeaderReveals();
-
-      // Evidence reveal
-      gsap.from('.screenshot-stage', {
+      gsap.from('#panel-standby .screenshot-stage', {
         opacity: 0.85,
         y: 20,
         duration: MOTION_TOKENS.durStandard,
         scrollTrigger: {
-          trigger: '.screenshot-stage',
+          trigger: '#panel-standby .screenshot-stage',
           start: 'top 85%',
-          once: true
-        }
-      });
-
-      // Workflow cards reveal
-      gsap.from('.workflow-step', {
-        opacity: 0.8,
-        y: 16,
-        duration: MOTION_TOKENS.durFast,
-        stagger: MOTION_TOKENS.staggerTight,
-        scrollTrigger: {
-          trigger: '.workflow-timeline',
-          start: 'top 82%',
-          once: true
-        }
-      });
-
-      // Roadmap cards reveal
-      gsap.from('.roadmap-baseline-card, .roadmap-item-card', {
-        opacity: 0.8,
-        y: 16,
-        duration: MOTION_TOKENS.durFast,
-        stagger: MOTION_TOKENS.staggerTight,
-        scrollTrigger: {
-          trigger: '.roadmap-timeline-box',
-          start: 'top 85%',
-          once: true
-        }
+          once: true,
+        },
       });
     });
 
     // -------------------------------------------------------------------------
     // MOBILE EXPERIENCE (<= 767px)
-    // Lightweight, fast, 100% native touch scrolling, zero layout shifts
     // -------------------------------------------------------------------------
     mm.add(MOTION_TOKENS.mediaMobile, () => {
-      gsap.from('.hero-content > *', {
-        opacity: 0.85,
-        y: 10,
-        duration: MOTION_TOKENS.durFast,
-        stagger: 0.05,
-        ease: MOTION_TOKENS.easeGentle
-      });
+      const heroTitleWords = document.querySelectorAll<HTMLElement>('.hero-title .word-reveal-inner');
+      if (heroTitleWords.length > 0) {
+        gsap.fromTo(
+          heroTitleWords,
+          { yPercent: 90, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: MOTION_TOKENS.durFast + 0.15,
+            stagger: 0.045,
+            ease: MOTION_TOKENS.easeDramatic,
+            clearProps: 'transform,opacity',
+          }
+        );
+      }
 
-      // Vertical workflow progress bar linking to native scroll
       const mobileTrack = document.querySelector<HTMLElement>('.workflow-timeline');
       const mobileFill = document.querySelector<HTMLElement>('.workflow-progress-fill');
       if (mobileTrack && mobileFill) {
-        gsap.fromTo(mobileFill,
+        gsap.fromTo(
+          mobileFill,
           { scaleY: 0 },
           {
             scaleY: 1,
@@ -387,20 +377,20 @@ export function initMotionSystem(): MotionSystemController {
               trigger: mobileTrack,
               start: 'top 80%',
               end: 'bottom 60%',
-              scrub: 0.5
-            }
+              scrub: 0.5,
+            },
           }
         );
       }
     });
 
-    // Refresh ScrollTrigger calculations after all static assets decode
     window.addEventListener('load', () => {
+      lenis?.resize();
       ScrollTrigger.refresh();
     });
   }
 
-  // C. WCAG 2.2.2 Motion Pause/Play Toggle Button
+  // D. WCAG 2.2.2 Motion Pause/Play Toggle Button
   const motionToggleBtn = document.querySelector<HTMLButtonElement>('#motion-toggle-btn');
   const motionStatusText = document.querySelector<HTMLElement>('#motion-status-text');
 
@@ -410,6 +400,11 @@ export function initMotionSystem(): MotionSystemController {
 
     if (paused) {
       gsap.globalTimeline.pause();
+      // Keep all word-reveal headings visible when paused
+      document.querySelectorAll<HTMLElement>('.word-reveal-inner').forEach(el => {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
     } else {
       gsap.globalTimeline.play();
     }
@@ -442,48 +437,315 @@ export function initMotionSystem(): MotionSystemController {
       return userPaused;
     },
     isMotionPaused: () => userPaused,
+    scrollTo: (target: HTMLElement | string, offset = -72) => {
+      if (lenis && !userPaused) {
+        lenis.scrollTo(target, { offset, duration: 1.15 });
+      } else {
+        const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
+        el?.scrollIntoView({ behavior: prefersReduced || userPaused ? 'auto' : 'smooth' });
+      }
+    },
     refresh: () => {
+      lenis?.resize();
       ScrollTrigger.refresh();
     },
     destroy: () => {
+      motionCleanups.forEach(fn => fn());
+      if (lenisTickerFn) gsap.ticker.remove(lenisTickerFn);
+      lenis?.destroy();
       mm?.revert();
       ScrollTrigger.getAll().forEach(t => t.kill());
-    }
+    },
   };
 }
 
 // ---------------------------------------------------------------------------
-// 3. Section Header Staggered Reveals Helper
+// 3. GSAP + ScrollTrigger: Word-by-Word Heading Reveals
 // ---------------------------------------------------------------------------
-function initSectionHeaderReveals(): void {
-  const headers = document.querySelectorAll<HTMLElement>('.section-header');
-  headers.forEach(header => {
-    const eyebrow = header.querySelector('.section-eyebrow');
-    const title = header.querySelector('.section-title');
-    const desc = header.querySelector('.section-desc');
+function splitHeadingIntoWords(heading: HTMLElement): HTMLElement[] {
+  if (heading.dataset.wordsSplit === 'true') {
+    return Array.from(heading.querySelectorAll<HTMLElement>('.word-reveal-inner'));
+  }
 
-    const elementsToAnimate = [eyebrow, title, desc].filter(Boolean) as HTMLElement[];
-    if (elementsToAnimate.length === 0) return;
+  const rawText = heading.textContent?.replace(/\s+/g, ' ').trim();
+  if (!rawText) return [];
 
-    gsap.from(elementsToAnimate, {
-      opacity: 0.7,
-      y: 14,
-      duration: MOTION_TOKENS.durStandard,
-      stagger: MOTION_TOKENS.staggerTight,
-      ease: MOTION_TOKENS.easeGentle,
+  // Keep accessible full string on heading so screen readers read naturally
+  heading.setAttribute('aria-label', rawText);
+  heading.dataset.wordsSplit = 'true';
+
+  const words = rawText.split(' ');
+  const fragment = document.createDocumentFragment();
+  const inners: HTMLElement[] = [];
+
+  words.forEach((word, idx) => {
+    const mask = document.createElement('span');
+    mask.className = 'word-reveal-mask';
+    mask.setAttribute('aria-hidden', 'true');
+
+    const inner = document.createElement('span');
+    inner.className = 'word-reveal-inner';
+    inner.textContent = word;
+
+    mask.appendChild(inner);
+    fragment.appendChild(mask);
+    inners.push(inner);
+
+    if (idx < words.length - 1) {
+      fragment.appendChild(document.createTextNode(' '));
+    }
+  });
+
+  heading.textContent = '';
+  heading.appendChild(fragment);
+  return inners;
+}
+
+function initWordByWordTitles(): void {
+  // Split Hero Title (animated by hero timeline in matchMedia)
+  const heroTitle = document.querySelector<HTMLElement>('.hero-title');
+  if (heroTitle) {
+    splitHeadingIntoWords(heroTitle);
+  }
+
+  // Split & ScrollTrigger-animate every section heading word-by-word
+  const scrollHeadings = document.querySelectorAll<HTMLElement>('.section-title, .oc-details-title');
+  scrollHeadings.forEach(heading => {
+    const words = splitHeadingIntoWords(heading);
+    if (words.length === 0) return;
+
+    const headerWrapper = heading.closest('.section-header, .oc-details-header');
+    const eyebrow = headerWrapper?.querySelector<HTMLElement>('.section-eyebrow');
+    const desc = headerWrapper?.querySelector<HTMLElement>('.section-desc, .oc-details-desc');
+
+    const tl = gsap.timeline({
       scrollTrigger: {
-        trigger: header,
-        start: 'top 85%',
-        once: true
+        trigger: headerWrapper || heading,
+        start: 'top 86%',
+        once: true,
+      },
+    });
+
+    if (eyebrow) {
+      tl.from(eyebrow, {
+        opacity: 0,
+        y: 10,
+        duration: 0.4,
+        ease: MOTION_TOKENS.easeGentle,
+        clearProps: 'transform,opacity',
+      });
+    }
+
+    tl.fromTo(
+      words,
+      { yPercent: 112, opacity: 0 },
+      {
+        yPercent: 0,
+        opacity: 1,
+        duration: MOTION_TOKENS.durStandard,
+        stagger: MOTION_TOKENS.staggerWord,
+        ease: MOTION_TOKENS.easeDramatic,
+        clearProps: 'transform,opacity',
+      },
+      eyebrow ? '-=0.22' : 0
+    );
+
+    if (desc) {
+      tl.from(
+        desc,
+        {
+          opacity: 0,
+          y: 12,
+          duration: 0.5,
+          ease: MOTION_TOKENS.easeGentle,
+          clearProps: 'transform,opacity',
+        },
+        '-=0.32'
+      );
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 4. Motion Library: Card Entrance (inView + stagger) & Spring Hover/Press
+// ---------------------------------------------------------------------------
+function initMotionCards(isPaused: () => boolean): Array<() => void> {
+  const cleanups: Array<() => void> = [];
+
+  // A. Staggered Card Group Entrances via Motion inView() + animate()
+  const cardGroups: Array<{ container: string; items: string; staggerDelay?: number }> = [
+    { container: '.criteria-list', items: '.criteria-item', staggerDelay: 0.085 },
+    { container: '#panel-standby .inspector-cards-grid', items: '.inspector-card', staggerDelay: 0.065 },
+    { container: '.oc-detail-grid', items: '.oc-detail-card', staggerDelay: 0.095 },
+    { container: '.workflow-timeline', items: '.workflow-step', staggerDelay: 0.085 },
+    { container: '.roadmap-timeline-box', items: '.roadmap-baseline-card', staggerDelay: 0.05 },
+    { container: '.roadmap-grid', items: '.roadmap-item-card', staggerDelay: 0.085 },
+    { container: '.tech-feature-list', items: '.tech-item', staggerDelay: 0.085 },
+    { container: '.tech-grid', items: '.download-box', staggerDelay: 0.05 },
+    { container: '.developer-section', items: '.developer-card', staggerDelay: 0.05 },
+  ];
+
+  cardGroups.forEach(({ container, items, staggerDelay = MOTION_TOKENS.staggerCard }) => {
+    const containerEl = document.querySelector<HTMLElement>(container);
+    if (!containerEl) return;
+
+    const stopInView = inView(
+      containerEl,
+      () => {
+        if (isPaused()) return;
+        const targets = containerEl.querySelectorAll<HTMLElement>(items);
+        if (!targets.length) return;
+
+        animate(
+          targets,
+          {
+            opacity: [0, 1],
+            y: [22, 0],
+            scale: [0.985, 1],
+          },
+          {
+            duration: 0.56,
+            delay: stagger(staggerDelay),
+            ease: MOTION_TOKENS.easeEditorial,
+          }
+        );
+      },
+      { amount: 0.12 }
+    );
+
+    cleanups.push(stopInView);
+  });
+
+  // B. Spring Card Hover & Press Interactions via Motion hover() + press()
+  const supportsFineHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (supportsFineHover) {
+    const hoverCards = document.querySelectorAll<HTMLElement>(
+      '.criteria-item, .inspector-card, .oc-detail-card, .workflow-step, .roadmap-item-card, .roadmap-baseline-card, .tech-item, .developer-card'
+    );
+
+    hoverCards.forEach(card => {
+      const stopHover = hover(card, () => {
+        if (isPaused()) return;
+        animate(
+          card,
+          { y: -4, scale: 1.008 },
+          { type: 'spring', stiffness: 380, damping: 26 }
+        );
+        return () => {
+          animate(
+            card,
+            { y: 0, scale: 1 },
+            { type: 'spring', stiffness: 340, damping: 28 }
+          );
+        };
+      });
+      cleanups.push(stopHover);
+    });
+
+    const clickableCards = document.querySelectorAll<HTMLElement>(
+      '.criteria-item, .inspector-card, .oc-detail-card'
+    );
+    clickableCards.forEach(card => {
+      const stopPress = press(card, () => {
+        if (isPaused()) return;
+        animate(card, { scale: 0.992 }, { duration: 0.12 });
+        return () => {
+          animate(card, { scale: 1 }, { type: 'spring', stiffness: 420, damping: 26 });
+        };
+      });
+      cleanups.push(stopPress);
+    });
+  }
+
+  return cleanups;
+}
+
+// ---------------------------------------------------------------------------
+// 5. Accessible Evidence Tab Switcher (Standby vs Simulasi Deteksi AI)
+// ---------------------------------------------------------------------------
+function initEvidenceTabs(isPaused: () => boolean, onSwitchLayout: () => void): void {
+  const tablist = document.querySelector<HTMLElement>('.evidence-tablist');
+  if (!tablist) return;
+
+  const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('.evidence-panel'));
+  if (!tabs.length || !panels.length) return;
+
+  function selectTab(selectedTab: HTMLButtonElement, moveFocus = false): void {
+    const targetPanelId = selectedTab.getAttribute('data-panel');
+    if (!targetPanelId) return;
+
+    tabs.forEach(tab => {
+      const isSelected = tab === selectedTab;
+      tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      tab.tabIndex = isSelected ? 0 : -1;
+    });
+
+    panels.forEach(panel => {
+      const isMatch = panel.id === targetPanelId;
+      if (isMatch) {
+        panel.removeAttribute('hidden');
+        if (!isPaused()) {
+          const inner = panel.querySelector<HTMLElement>('.evidence-panel-inner');
+          const cards = panel.querySelectorAll<HTMLElement>('.inspector-card');
+          if (inner) {
+            animate(
+              inner,
+              { opacity: [0.35, 1], y: [10, 0] },
+              { duration: 0.34, ease: MOTION_TOKENS.easeEditorial }
+            );
+          }
+          if (cards.length) {
+            animate(
+              cards,
+              { opacity: [0, 1], y: [14, 0] },
+              { duration: 0.42, delay: stagger(0.05), ease: MOTION_TOKENS.easeEditorial }
+            );
+          }
+        }
+      } else {
+        panel.setAttribute('hidden', 'until-found');
       }
+    });
+
+    if (moveFocus) {
+      selectedTab.focus();
+    }
+
+    selectedTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    window.requestAnimationFrame(onSwitchLayout);
+  }
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => selectTab(tab, false));
+
+    tab.addEventListener('keydown', (e: KeyboardEvent) => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+
+      if (nextIdx !== -1) {
+        e.preventDefault();
+        selectTab(tabs[nextIdx], true);
+      }
+    });
+  });
+
+  // Sync tab selection if browser Find-in-Page matches hidden="until-found" panel
+  panels.forEach(panel => {
+    panel.addEventListener('beforematch', () => {
+      const matchingTab = tabs.find(t => t.getAttribute('data-panel') === panel.id);
+      if (matchingTab) selectTab(matchingTab, false);
     });
   });
 }
 
 // ---------------------------------------------------------------------------
-// 4. Scroll Progress Bar (Throttled with Window Dimensions Cache)
+// 6. Scroll Progress Bar (Throttled with Window Dimensions Cache)
 // ---------------------------------------------------------------------------
-function initScrollProgressBar(): void {
+function initScrollProgressBar(lenis: Lenis | null): void {
   const progressBar = document.querySelector<HTMLElement>('#scroll-progress-bar');
   if (!progressBar) return;
 
@@ -496,78 +758,95 @@ function initScrollProgressBar(): void {
   window.addEventListener('resize', recomputeHeight, { passive: true });
   window.addEventListener('load', recomputeHeight, { passive: true });
 
-  const updateProgress = () => {
-    const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const progress = Math.min(100, Math.max(0, (scrollTop / cachedDocHeight) * 100));
+  const updateProgress = (scrollTop?: number) => {
+    const currentScroll = scrollTop ?? (window.scrollY || document.documentElement.scrollTop);
+    const progress = Math.min(100, Math.max(0, (currentScroll / cachedDocHeight) * 100));
     progressBar.style.width = `${progress}%`;
     ticking = false;
   };
 
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      window.requestAnimationFrame(updateProgress);
-      ticking = true;
-    }
-  }, { passive: true });
+  if (lenis) {
+    lenis.on('scroll', ({ scroll }: { scroll: number }) => {
+      updateProgress(scroll);
+    });
+  } else {
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => updateProgress());
+          ticking = true;
+        }
+      },
+      { passive: true }
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
-// 5. Sticky Header Elevation Observer
+// 7. Sticky Header Elevation Observer
 // ---------------------------------------------------------------------------
-function initHeaderScrollState(): void {
+function initHeaderScrollState(lenis: Lenis | null): void {
   const header = document.querySelector<HTMLElement>('.site-header');
   if (!header) return;
 
   let isScrolled = false;
 
-  const checkScroll = () => {
-    const scrolled = window.scrollY > 30;
+  const checkScroll = (scrollTop?: number) => {
+    const scrolled = (scrollTop ?? window.scrollY) > 30;
     if (scrolled !== isScrolled) {
       isScrolled = scrolled;
       header.classList.toggle('header-scrolled', isScrolled);
     }
   };
 
-  window.addEventListener('scroll', checkScroll, { passive: true });
+  if (lenis) {
+    lenis.on('scroll', ({ scroll }: { scroll: number }) => checkScroll(scroll));
+  } else {
+    window.addEventListener('scroll', () => checkScroll(), { passive: true });
+  }
   checkScroll();
 }
 
 // ---------------------------------------------------------------------------
-// 6. Active Navigation Link Indicator via IntersectionObserver
+// 8. Active Navigation Link Indicator via IntersectionObserver
 // ---------------------------------------------------------------------------
 function initActiveNavObserver(): void {
   const navLinks = document.querySelectorAll<HTMLAnchorElement>('.site-nav .nav-link, .mobile-nav-link');
   const sections = document.querySelectorAll<HTMLElement>('section[id]');
   if (!sections.length || !navLinks.length) return;
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.getAttribute('id');
-        navLinks.forEach(link => {
-          const href = link.getAttribute('href');
-          const isCurrent = href === `#${id}`;
-          link.classList.toggle('active', isCurrent);
-          if (isCurrent) {
-            link.setAttribute('aria-current', 'location');
-          } else {
-            link.removeAttribute('aria-current');
-          }
-        });
-      }
-    });
-  }, {
-    rootMargin: '-20% 0px -60% 0px',
-    threshold: 0
-  });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            const isCurrent = href === `#${id}`;
+            link.classList.toggle('active', isCurrent);
+            if (isCurrent) {
+              link.setAttribute('aria-current', 'location');
+            } else {
+              link.removeAttribute('aria-current');
+            }
+          });
+        }
+      });
+    },
+    {
+      rootMargin: '-20% 0px -60% 0px',
+      threshold: 0,
+    }
+  );
 
   sections.forEach(sec => observer.observe(sec));
 }
 
 // ---------------------------------------------------------------------------
-// 7. Mobile Navigation Drawer (Hamburger + Slide-over + Focus Trap)
+// 9. Mobile Navigation Drawer (Hamburger + Slide-over + Lenis Lock)
 // ---------------------------------------------------------------------------
-function initMobileDrawer(): void {
+function initMobileDrawer(onOpen?: () => void, onClose?: () => void): void {
   const toggleBtn = document.querySelector<HTMLButtonElement>('#mobile-menu-toggle');
   const drawer = document.querySelector<HTMLElement>('#mobile-nav-drawer');
   const closeBtn = document.querySelector<HTMLButtonElement>('#mobile-nav-close');
@@ -581,6 +860,7 @@ function initMobileDrawer(): void {
     drawer?.setAttribute('aria-hidden', 'false');
     toggleBtn?.setAttribute('aria-expanded', 'true');
     document.body.classList.add('drawer-locked');
+    onOpen?.();
     closeBtn?.focus();
   }
 
@@ -589,6 +869,7 @@ function initMobileDrawer(): void {
     drawer?.setAttribute('aria-hidden', 'true');
     toggleBtn?.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('drawer-locked');
+    onClose?.();
     toggleBtn?.focus();
   }
 
@@ -610,119 +891,128 @@ function initMobileDrawer(): void {
 }
 
 // ---------------------------------------------------------------------------
-// 8. Application Showcase Interactive Hotspots & Bidirectional Card Sync
+// 10. Application Showcase Interactive Hotspots & Scoped Bidirectional Sync
 // ---------------------------------------------------------------------------
 function initScreenshotHotspots(): void {
-  const hotspots = document.querySelectorAll<HTMLButtonElement>('.ui-hotspot');
-  const detailCards = document.querySelectorAll<HTMLElement>('.inspector-card');
+  const panels = document.querySelectorAll<HTMLElement>('.evidence-panel');
+  const scopeContainers: Array<HTMLElement | Document> = panels.length ? Array.from(panels) : [document];
 
-  function activateSubsystem(targetId: string | null): void {
-    if (!targetId) return;
+  scopeContainers.forEach(scope => {
+    const hotspots = scope.querySelectorAll<HTMLButtonElement>('.ui-hotspot');
+    const detailCards = scope.querySelectorAll<HTMLElement>('.inspector-card');
 
-    hotspots.forEach(h => {
-      const isMatch = h.getAttribute('data-target') === targetId;
-      h.classList.toggle('active', isMatch);
-      h.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
+    function activateSubsystem(targetId: string | null): void {
+      if (!targetId) return;
+
+      hotspots.forEach(h => {
+        const isMatch = h.getAttribute('data-target') === targetId;
+        h.classList.toggle('active', isMatch);
+        h.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
+      });
+
+      detailCards.forEach(card => {
+        const isMatch = card.getAttribute('id') === targetId;
+        card.classList.toggle('active', isMatch);
+        card.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        if (isMatch) {
+          card.focus?.({ preventScroll: true });
+          animate(
+            card,
+            { scale: [0.985, 1] },
+            { type: 'spring', stiffness: 420, damping: 28 }
+          );
+
+          if (window.innerWidth < 768) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      });
+    }
+
+    hotspots.forEach(hotspot => {
+      hotspot.addEventListener('click', () => {
+        activateSubsystem(hotspot.getAttribute('data-target'));
+      });
+
+      hotspot.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateSubsystem(hotspot.getAttribute('data-target'));
+        }
+      });
     });
 
     detailCards.forEach(card => {
-      const isMatch = card.getAttribute('id') === targetId;
-      card.classList.toggle('active', isMatch);
-      card.setAttribute('aria-selected', isMatch ? 'true' : 'false');
-      if (isMatch) {
-        card.focus?.({ preventScroll: true });
-        gsap.fromTo(card,
-          { scale: 0.98, opacity: 0.85 },
-          { scale: 1.0, opacity: 1.0, duration: 0.35, ease: MOTION_TOKENS.easeGentle }
-        );
+      card.addEventListener('click', () => {
+        activateSubsystem(card.getAttribute('id'));
+      });
 
-        // On mobile viewports, scroll card into view gently if below fold
-        if (window.innerWidth < 768) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      card.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateSubsystem(card.getAttribute('id'));
         }
-      }
-    });
-  }
-
-  // Hotspot click & keyboard activation
-  hotspots.forEach(hotspot => {
-    hotspot.addEventListener('click', () => {
-      const targetId = hotspot.getAttribute('data-target');
-      activateSubsystem(targetId);
-    });
-
-    hotspot.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        const targetId = hotspot.getAttribute('data-target');
-        activateSubsystem(targetId);
-      }
-    });
-  });
-
-  // Card click & keyboard activation
-  detailCards.forEach(card => {
-    card.addEventListener('click', () => {
-      const cardId = card.getAttribute('id');
-      activateSubsystem(cardId);
-    });
-
-    card.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        const cardId = card.getAttribute('id');
-        activateSubsystem(cardId);
-      }
+      });
     });
   });
 }
 
 // ---------------------------------------------------------------------------
-// 9. 3D Perspective Tilt on Desktop Screenshot Window (RAF-Throttled, No Reflow)
+// 11. 3D Perspective Tilt on Desktop Screenshot Windows (RAF-Throttled)
 // ---------------------------------------------------------------------------
 function initScreenshot3DTilt(): void {
-  const stage = document.querySelector<HTMLElement>('.screenshot-stage');
-  if (!stage || window.innerWidth < 1024) return;
+  const stages = document.querySelectorAll<HTMLElement>('.screenshot-stage');
+  if (!stages.length || window.innerWidth < 1024) return;
 
-  let ticking = false;
-  let cachedRect: DOMRect | null = null;
+  stages.forEach(stage => {
+    let ticking = false;
+    let cachedRect: DOMRect | null = null;
 
-  stage.addEventListener('mouseenter', () => {
-    cachedRect = stage.getBoundingClientRect();
-  }, { passive: true });
+    stage.addEventListener(
+      'mouseenter',
+      () => {
+        cachedRect = stage.getBoundingClientRect();
+      },
+      { passive: true }
+    );
 
-  stage.addEventListener('mousemove', (e: MouseEvent) => {
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        if (!cachedRect) cachedRect = stage.getBoundingClientRect();
-        const x = e.clientX - cachedRect.left;
-        const y = e.clientY - cachedRect.top;
-        const rotX = ((y / cachedRect.height) - 0.5) * -4.0;
-        const rotY = ((x / cachedRect.width) - 0.5) * 4.5;
+    stage.addEventListener(
+      'mousemove',
+      (e: MouseEvent) => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            if (!cachedRect) cachedRect = stage.getBoundingClientRect();
+            const x = e.clientX - cachedRect.left;
+            const y = e.clientY - cachedRect.top;
+            const rotX = (y / cachedRect.height - 0.5) * -3.5;
+            const rotY = (x / cachedRect.width - 0.5) * 4.0;
 
-        gsap.to(stage, {
-          rotateX: rotX,
-          rotateY: rotY,
-          duration: 0.45,
-          ease: 'power1.out',
-          transformPerspective: 1200,
-          overwrite: 'auto'
-        });
-        ticking = false;
+            gsap.to(stage, {
+              rotateX: rotX,
+              rotateY: rotY,
+              duration: 0.45,
+              ease: 'power1.out',
+              transformPerspective: 1200,
+              overwrite: 'auto',
+            });
+            ticking = false;
+          });
+          ticking = true;
+        }
+      },
+      { passive: true }
+    );
+
+    stage.addEventListener('mouseleave', () => {
+      cachedRect = null;
+      ticking = false;
+      gsap.to(stage, {
+        rotateX: 0,
+        rotateY: 0,
+        duration: 0.6,
+        ease: MOTION_TOKENS.easeGentle,
+        overwrite: 'auto',
       });
-      ticking = true;
-    }
-  }, { passive: true });
-
-  stage.addEventListener('mouseleave', () => {
-    cachedRect = null;
-    ticking = false;
-    gsap.to(stage, {
-      rotateX: 0,
-      rotateY: 0,
-      duration: 0.6,
-      ease: MOTION_TOKENS.easeGentle,
-      overwrite: 'auto'
     });
   });
 }

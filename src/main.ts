@@ -100,20 +100,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 6. Smooth Anchor Scrolling with focus management and ScrollTrigger refresh
+  // 6. Smooth Anchor Scrolling via Lenis with focus management and ScrollTrigger refresh
   document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', e => {
       const targetId = anchor.getAttribute('href');
-      if (!targetId || targetId === '#') return;
-      const targetEl = document.querySelector(targetId);
+      if (!targetId || targetId === '#') {
+        if (targetId === '#') {
+          e.preventDefault();
+          motionControl.scrollTo(document.body, 0);
+        }
+        return;
+      }
+      const targetEl = document.querySelector<HTMLElement>(targetId);
       if (targetEl) {
         e.preventDefault();
-        targetEl.scrollIntoView({ behavior: 'smooth' });
+        motionControl.scrollTo(targetEl, -72);
         targetEl.setAttribute('tabindex', '-1');
-        (targetEl as HTMLElement).focus?.({ preventScroll: true });
+        targetEl.focus?.({ preventScroll: true });
         setTimeout(() => {
-          ScrollTrigger.refresh();
-        }, 350);
+          motionControl.refresh();
+        }, 450);
       }
     });
   });

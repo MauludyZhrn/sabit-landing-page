@@ -373,7 +373,7 @@
     </section>
 
     <!-- =======================================================================
-         EVIDENCE — AUTHENTIC APPLICATION PREVIEW (halaman-utama.png)
+         EVIDENCE — AUTHENTIC APPLICATION PREVIEW & OBSERVATION CONTROLS
          ======================================================================= -->
     <section id="evidence" class="evidence-section section-padding reveal-group" aria-labelledby="evidence-title">
       <div class="container">
@@ -381,77 +381,249 @@
           <div class="section-eyebrow mono-tag">BUKTI PRODUK OTENTIK</div>
           <h2 id="evidence-title" class="section-title">Antarmuka Aplikasi Sabit Desktop</h2>
           <p class="section-desc">
-            Pratinjau arsitektur antarmuka desktop Sabit (diperbarui pada rilis <strong>v1.2.1</strong> dengan overlay Alt/Az bounding box, panel Mount Teleskop ASCOM, kalibrasi optik di Settings, serta reposisi Live Histogram di atas System Log). Klik titik sorot bernomor untuk melihat fungsi setiap subsistem.
+            Pratinjau langsung antarmuka desktop Sabit <strong>v1.2.1</strong> pada mode <strong>Standby</strong> maupun <strong>Simulasi Deteksi AI (Hilal)</strong>, lengkap dengan panel <em>Observation Controls</em> untuk efemeris toposentris, eksposur kamera, serta <em>Gain &amp; White Balance</em>. Pilih tampilan di bawah atau klik titik bernomor untuk menelaah fungsi setiap subsistem.
           </p>
         </div>
 
-        <div class="screenshot-stage">
-          <div class="screenshot-window-bar">
-            <div class="window-dots" aria-hidden="true">
-              <span class="window-dot"></span>
-              <span class="window-dot"></span>
-              <span class="window-dot"></span>
+        <!-- Accessible Evidence View Switcher (Standby vs Simulasi Deteksi AI) -->
+        <div class="evidence-tabs-wrap">
+          <div class="evidence-tablist" role="tablist" aria-label="Mode Pratinjau Antarmuka Sabit">
+            <button type="button" role="tab" id="tab-standby" class="evidence-tab" aria-selected="true" tabindex="0" data-panel="panel-standby">
+              <span class="tab-dot" aria-hidden="true"></span>
+              <span>Tampilan Utama (Standby)</span>
+            </button>
+            <button type="button" role="tab" id="tab-simulasi" class="evidence-tab" aria-selected="false" tabindex="-1" data-panel="panel-simulasi">
+              <span class="tab-dot tab-dot--ai" aria-hidden="true"></span>
+              <span>Simulasi Deteksi AI (Hilal)</span>
+            </button>
+          </div>
+          <span class="evidence-tab-hint mono-tag">Klik tab untuk membandingkan mode standby &amp; deteksi AI aktif</span>
+        </div>
+
+        <!-- Tab Panels Wrapper (grid stack avoids gap artifacts with hidden=until-found) -->
+        <div class="evidence-panels-stack">
+          <!-- TAB PANEL 1: TAMPILAN UTAMA (STANDBY) -->
+          <div id="panel-standby" role="tabpanel" aria-labelledby="tab-standby" class="evidence-panel">
+            <div class="evidence-panel-inner">
+              <div class="screenshot-stage" data-stage-panel="panel-standby">
+                <div class="screenshot-window-bar">
+                  <div class="window-dots" aria-hidden="true">
+                    <span class="window-dot"></span>
+                    <span class="window-dot"></span>
+                    <span class="window-dot"></span>
+                  </div>
+                  <span>Sabit — Automated Precision for Lunar Sighting (Mode Standby)</span>
+                  <span>Qt 6.8 GUI &bull; FITS</span>
+                </div>
+
+                <div class="screenshot-img-wrapper">
+                  <img src="/assets/halaman-utama.png"
+                       alt="Tampilan utama aplikasi desktop Sabit menampilkan Capture Toolbar, AI Sensor OFF, panel Observation Controls (Astronomy and Ephemeris, Camera and Exposure, Gain and White Balance, Image Processing and Stacking, Telescope Mount ASCOM, Live Histogram), dan Status Bar telemetri"
+                       class="screenshot-img"
+                       width="2560"
+                       height="1502"
+                       loading="lazy"
+                       decoding="async">
+
+                  <button type="button" class="ui-hotspot hotspot-standby-toolbar active" data-target="card-standby-toolbar" aria-label="Sorot Subsistem 1: Toolbar Akusisi dan Toggle AI Sensor" aria-expanded="true">1</button>
+                  <button type="button" class="ui-hotspot hotspot-standby-ephemeris" data-target="card-standby-ephemeris" aria-label="Sorot Subsistem 2: Astronomy and Ephemeris" aria-expanded="false">2</button>
+                  <button type="button" class="ui-hotspot hotspot-standby-camera" data-target="card-standby-camera" aria-label="Sorot Subsistem 3: Camera and Exposure" aria-expanded="false">3</button>
+                  <button type="button" class="ui-hotspot hotspot-standby-controls" data-target="card-standby-controls" aria-label="Sorot Subsistem 4: Kontrol Lanjutan, ASCOM Mount, dan Live Histogram" aria-expanded="false">4</button>
+                  <button type="button" class="ui-hotspot hotspot-standby-telemetry" data-target="card-standby-telemetry" aria-label="Sorot Subsistem 5: Baris Status Telemetri dan Sistem" aria-expanded="false">5</button>
+                </div>
+              </div>
+
+              <div class="inspector-cards-grid" role="region" aria-label="Penjelasan Komponen Tampilan Utama Sabit">
+                <article id="card-standby-toolbar" class="inspector-card active" tabindex="0" role="button" aria-selected="true" aria-label="Subsistem 1: Toolbar Akusisi, FITS dan AI Sensor">
+                  <span class="card-num">1</span>
+                  <h3>Toolbar Akusisi, Format .FITS &amp; AI Sensor</h3>
+                  <p>
+                    Kontrol <em>Record</em>, <em>Stop</em>, dan <em>Snapshot</em> dengan penamaan target (<em>Hilal</em>), format <code>.fits</code>, batas frame (<em>Limit: 100 Frames</em>), <em>Zoom</em>, <em>Reticle</em>, <em>Grid</em>, serta sakelar cepat <em>AI Sensor</em> dan ambang batas <em>Conf: 0.30</em>.
+                  </p>
+                </article>
+
+                <article id="card-standby-ephemeris" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 2: Astronomy and Ephemeris">
+                  <span class="card-num">2</span>
+                  <h3>Astronomy &amp; Ephemeris Real-Time</h3>
+                  <p>
+                    Menampilkan jam Gregorian WIB, Kalender Hijriah &amp; UTC, koordinat Alt/Az Bulan dan Matahari, Elongasi &amp; Umur Bulan, persentase Iluminasi, evaluasi status visibilitas MABIMS, serta tombol pengatur <em>Location</em>.
+                  </p>
+                </article>
+
+                <article id="card-standby-camera" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 3: Camera and Exposure">
+                  <span class="card-num">3</span>
+                  <h3>Camera &amp; Exposure Engine</h3>
+                  <p>
+                    Status driver kamera (ZWO ASI / QHYCCD / UVC / Synthetic), slider eksposur presisi milidetik (<code>100.00 ms</code>), checkbox <em>LX Mode</em> untuk eksposur panjang, dropdown <em>Quick Picks</em> preset, dan mode <em>Auto</em>.
+                  </p>
+                </article>
+
+                <article id="card-standby-controls" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 4: Kontrol Lanjutan, ASCOM Mount, dan Live Histogram">
+                  <span class="card-num">4</span>
+                  <h3>Gain/WB, Stacking, ASCOM &amp; Live Histogram</h3>
+                  <p>
+                    Panel akordeon terstruktur pada <em>Observation Controls</em> yang memuat <em>Gain &amp; White Balance</em>, <em>Image Processing &amp; Stacking</em>, <em>Telescope Mount (ASCOM)</em>, dan <em>Live Histogram</em> dengan tombol <em>Reset to Defaults</em>.
+                  </p>
+                </article>
+
+                <article id="card-standby-telemetry" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 5: Status Bar Telemetri dan Sumber Daya">
+                  <span class="card-num">5</span>
+                  <h3>Status Bar Telemetri, Koordinat &amp; Sistem</h3>
+                  <p>
+                    Indikator live status kamera (<code>CAM</code>), <em>FPS &amp; Drop frame</em>, status <code>AI</code>, status <code>MNT</code>, koordinat pengamat beserta <code>Alt</code> &amp; waktu UTC, progres perekaman frame (<code>0/100</code>), serta pemantauan RAM &amp; ruang Disk.
+                  </p>
+                </article>
+              </div>
             </div>
-            <span>Sabit — Automated Precision for Lunar Sighting (v1.2.1)</span>
-            <span>Qt 6.8 GUI</span>
           </div>
 
-          <div class="screenshot-img-wrapper">
-            <img src="/assets/halaman-utama.png"
-                 alt="Antarmuka aplikasi desktop Sabit menampilkan panel Live Histogram, Ephemeris Astronomi, dan Kontrol Kamera"
-                 class="screenshot-img"
-                 width="1280"
-                 height="750"
-                 loading="lazy">
+          <!-- TAB PANEL 2: SIMULASI DETEKSI AI (HILAL) -->
+          <div id="panel-simulasi" role="tabpanel" aria-labelledby="tab-simulasi" class="evidence-panel" hidden="until-found">
+            <div class="evidence-panel-inner">
+              <div class="screenshot-stage" data-stage-panel="panel-simulasi">
+                <div class="screenshot-window-bar">
+                  <div class="window-dots" aria-hidden="true">
+                    <span class="window-dot"></span>
+                    <span class="window-dot"></span>
+                    <span class="window-dot"></span>
+                  </div>
+                  <span>Sabit — Mode Simulasi Deteksi AI Aktif (Sabit Synthetic Color Camera)</span>
+                  <span>AI: ACTIVE &bull; ONNX</span>
+                </div>
 
-            <button type="button" class="ui-hotspot hotspot-histogram active" data-target="card-histogram" aria-label="Sorot Subsistem Live Histogram" aria-expanded="true">1</button>
-            <button type="button" class="ui-hotspot hotspot-ephemeris" data-target="card-ephemeris" aria-label="Sorot Subsistem Astronomi dan Ephemeris" aria-expanded="false">2</button>
-            <button type="button" class="ui-hotspot hotspot-camera" data-target="card-camera" aria-label="Sorot Subsistem Kamera dan Eksposur" aria-expanded="false">3</button>
-            <button type="button" class="ui-hotspot hotspot-toolbar" data-target="card-toolbar" aria-label="Sorot Toolbar Kontrol dan Format FITS" aria-expanded="false">4</button>
-            <button type="button" class="ui-hotspot hotspot-telemetry" data-target="card-telemetry" aria-label="Sorot Baris Status Telemetri" aria-expanded="false">5</button>
+                <div class="screenshot-img-wrapper">
+                  <img src="/assets/simulasi-detect.png"
+                       alt="Tampilan simulasi deteksi AI Sabit dengan AI Sensor ON, kamera sintetis berwarna RGGB 1280x720 pada 8.9 FPS, bounding box deteksi Hilal 81.6 persen beserta label koordinat Ephem Alt -39.58 derajat Az 81.31 derajat"
+                       class="screenshot-img"
+                       width="2560"
+                       height="1504"
+                       loading="lazy"
+                       decoding="async">
+
+                  <button type="button" class="ui-hotspot hotspot-sim-bbox active" data-target="card-sim-bbox" aria-label="Sorot Deteksi 1: Bounding Box Hilal dan Proyeksi Alt/Az" aria-expanded="true">1</button>
+                  <button type="button" class="ui-hotspot hotspot-sim-ai-toggle" data-target="card-sim-ai-toggle" aria-label="Sorot Deteksi 2: Sakelar AI Sensor ON dan Ambang Confidence" aria-expanded="false">2</button>
+                  <button type="button" class="ui-hotspot hotspot-sim-osd" data-target="card-sim-osd" aria-label="Sorot Deteksi 3: Overlay OSD Sensor dan Suhu Kamera" aria-expanded="false">3</button>
+                  <button type="button" class="ui-hotspot hotspot-sim-synth" data-target="card-sim-synth" aria-label="Sorot Deteksi 4: Sabit Synthetic Color Camera dan Gain" aria-expanded="false">4</button>
+                  <button type="button" class="ui-hotspot hotspot-sim-status" data-target="card-sim-status" aria-label="Sorot Deteksi 5: Status Bar AI ACTIVE dan 8.9 FPS" aria-expanded="false">5</button>
+                </div>
+              </div>
+
+              <div class="inspector-cards-grid" role="region" aria-label="Penjelasan Komponen Mode Simulasi Deteksi AI Sabit">
+                <article id="card-sim-bbox" class="inspector-card active" tabindex="0" role="button" aria-selected="true" aria-label="Deteksi 1: Bounding Box Hilal 81.6 persen dan Ephem Alt/Az">
+                  <span class="card-num">1</span>
+                  <h3>Bounding Box Hilal &amp; Proyeksi Alt/Az</h3>
+                  <p>
+                    Model ONNX menandai kandidat sabit bulan secara real-time dengan skor kepercayaan (<code>Hilal 81.6%</code>) serta anotasi koordinat langsung pada kotak deteksi (<code>Ephem Alt -39.58° Az 81.31°</code>).
+                  </p>
+                </article>
+
+                <article id="card-sim-ai-toggle" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Deteksi 2: AI Sensor ON dan Confidence Threshold">
+                  <span class="card-num">2</span>
+                  <h3>AI Sensor: ON &amp; Ambang Confidence</h3>
+                  <p>
+                    Aktivasi inferensi AI langsung dari toolbar utama dengan kontrol nilai <em>Conf</em> (misal <code>0.30</code>) untuk menyaring deteksi palsu pada kondisi langit senja yang bervariasi.
+                  </p>
+                </article>
+
+                <article id="card-sim-osd" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Deteksi 3: Overlay OSD Live Sensor">
+                  <span class="card-num">3</span>
+                  <h3>Live Viewport OSD Telemetri</h3>
+                  <p>
+                    Menampilkan informasi teknis frame langsung di sudut viewport: resolusi (<code>1280x720</code>), eksposur (<code>100.0ms</code>), gain (<code>G:100</code>), binning (<code>B:1x1</code>), laju frame (<code>8.9 FPS</code>), suhu sensor (<code>24.5°C</code>), dan mode <code>Fit</code>.
+                  </p>
+                </article>
+
+                <article id="card-sim-synth" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Deteksi 4: Sabit Synthetic Color Camera">
+                  <span class="card-num">4</span>
+                  <h3>Sabit Synthetic Color Camera (Simulasi)</h3>
+                  <p>
+                    Kamera sintetis bawaan (<code>Color RGGB | HW-Exp | 1280x720</code>) untuk menguji alur observasi, kalibrasi eksposur, <em>Gain</em> (<code>100.0</code>), dan validasi deteksi AI secara offline sebelum turun ke lapangan.
+                  </p>
+                </article>
+
+                <article id="card-sim-status" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Deteksi 5: Baris Status AI ACTIVE">
+                  <span class="card-num">5</span>
+                  <h3>Telemetry Bar: AI Active &amp; Zero Drop</h3>
+                  <p>
+                    Memantau aliran data stabil dari <code>CAM: Sabit Synth</code> pada <code>8.9 FPS | Drop: 0</code>, indikator <code>AI: ACTIVE</code>, lokasi pengamat, dan penggunaan memori secara berkelanjutan.
+                  </p>
+                </article>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="inspector-cards-grid" role="region" aria-label="Penjelasan Komponen Antarmuka Sabit">
-          <article id="card-histogram" class="inspector-card active" tabindex="0" role="button" aria-selected="true" aria-label="Subsistem 1: Live Histogram & Kurva Kontras">
-            <span class="card-num">1</span>
-            <h3>Live Histogram &amp; Kurva Kontras</h3>
-            <p>
-              Menampilkan kurva intensitas piksel real-time dengan ambang batas interaktif, auto-stretch MTF, dan penyesuaian gamma. Mulai Sabit v1.1.1, panel Live Histogram ditata tepat di atas System Log agar Ephemeris dan kontrol kamera langsung terlihat di atas.
+        <!-- DETAIL PANEL OBSERVATION CONTROLS (3 AUTHENTIC PANEL CROPS) -->
+        <div class="oc-details-section">
+          <div class="oc-details-header">
+            <div class="section-eyebrow mono-tag">DETAIL PANEL OBSERVATION CONTROLS</div>
+            <h3 class="oc-details-title">Eksplorasi Panel Kontrol Instrumen Sabit</h3>
+            <p class="oc-details-desc">
+              Tangkapan dekat tiga modul inti pada sidebar kanan <em>Observation Controls</em> yang digunakan pengamat selama sesi rukyatul hilal berlangsung.
             </p>
-          </article>
+          </div>
 
-          <article id="card-ephemeris" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 2: Astronomy & Ephemeris Box">
-            <span class="card-num">2</span>
-            <h3>Astronomy &amp; Ephemeris Box</h3>
-            <p>
-              Telemetri koordinat Alt/Az Bulan dan Matahari, nilai Elongasi (14.09°), Umur Bulan (29j 56m 36d), Iluminasi (1.51%), serta kalkulasi otomatis status MABIMS berdasarkan lokasi pengamat.
-            </p>
-          </article>
+          <div class="oc-detail-grid">
+            <!-- Panel Crop 1: Astronomy and Ephemeris -->
+            <article class="oc-detail-card">
+              <div class="oc-detail-media">
+                <img src="/assets/oc-data-ephem.png"
+                     alt="Detail panel Astronomy and Ephemeris pada Sabit menampilkan Gregorian Date, Hijri Calendar UTC, Moon Alt/Az, Sun Alt/Az, Elongation/Age, Illumination, dan Visibility Status MABIMS"
+                     class="oc-detail-img"
+                     width="722"
+                     height="626"
+                     loading="lazy"
+                     decoding="async">
+              </div>
+              <div class="oc-detail-body">
+                <span class="oc-detail-tag mono-tag">PANEL 01 &bull; EFEMERIS TOPOSENTRIS</span>
+                <h4 class="oc-detail-title">Astronomy and Ephemeris</h4>
+                <p class="oc-detail-text">
+                  Menyajikan jam Gregorian lokal (WIB) dan Kalender Hijriah + UTC, koordinat toposentris <em>Moon Alt/Az</em> &amp; <em>Sun Alt/Az</em>, sudut <em>Elongation</em>, umur bulan (<em>Age</em>), persentase <em>Illumination</em>, serta evaluasi status visibilitas MABIMS beserta tombol <em>Location</em>.
+                </p>
+              </div>
+            </article>
 
-          <article id="card-camera" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 3: Camera & Exposure Engine">
-            <span class="card-num">3</span>
-            <h3>Camera &amp; Exposure Engine</h3>
-            <p>
-              Manajemen driver kamera astrofotografi (ZWO ASI / QHYCCD), pengaturan waktu eksposur presisi milidetik (100.00 ms slider), toggle Long Exposure (LX Mode), dan profil preset.
-            </p>
-          </article>
+            <!-- Panel Crop 2: Camera and Exposure -->
+            <article class="oc-detail-card">
+              <div class="oc-detail-media">
+                <img src="/assets/oc-camera-exp.png"
+                     alt="Detail panel Camera and Exposure pada Sabit menampilkan status Driver, kontrol Exposure 100.00 ms dengan slider, LX Mode, Quick Picks preset, dan Auto"
+                     class="oc-detail-img"
+                     width="724"
+                     height="264"
+                     loading="lazy"
+                     decoding="async">
+              </div>
+              <div class="oc-detail-body">
+                <span class="oc-detail-tag mono-tag">PANEL 02 &bull; AKUSISI &amp; EKSPOSUR</span>
+                <h4 class="oc-detail-title">Camera and Exposure</h4>
+                <p class="oc-detail-text">
+                  Menampilkan status driver sensor aktif, kontrol eksposur numerik dan slider presisi hingga skala milidetik (<code>100.00 ms</code>), opsi <em>LX Mode</em> untuk eksposur panjang, daftar <em>Quick Picks</em> preset lapangan, serta checkbox <em>Auto</em>.
+                </p>
+              </div>
+            </article>
 
-          <article id="card-toolbar" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 4: Toolbar Akusisi, FITS 16-Bit & Sidecar CSV">
-            <span class="card-num">4</span>
-            <h3>Toolbar Akusisi, FITS 16-Bit &amp; Sidecar CSV</h3>
-            <p>
-              Perekaman frame burst, snapshot tunggal, retikel bidik, FITS 16-bit lengkap dengan header efemeris/mount/AI tanpa mengubah piksel raw, serta file sidecar Excel capture_metadata.csv 33 kolom di semua format.
-            </p>
-          </article>
-
-          <article id="card-telemetry" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 5: Status Bar, ASCOM Mount & AI Alt/Az">
-            <span class="card-num">5</span>
-            <h3>Status Bar, ASCOM Mount &amp; AI Alt/Az</h3>
-            <p>
-              Pemantauan FPS, badge koordinat Mount ASCOM live, Live Log terminal berwarna, deteksi AI Dual-Model ONNX (YOLOv8s / YOLOv8n) dengan overlay Alt/Az nyata (Measured-PlateSolve / Measured-Mount) atau Ephem-Sync.
-            </p>
-          </article>
+            <!-- Panel Crop 3: Gain and White Balance -->
+            <article class="oc-detail-card">
+              <div class="oc-detail-media">
+                <img src="/assets/oc-gain-wb.png"
+                     alt="Detail panel Gain and White Balance pada Sabit menampilkan slider Gain, Auto, Frame Rate Limit, Gamma, Exp/Gain Shift, W-Red, dan W-Blue"
+                     class="oc-detail-img"
+                     width="730"
+                     height="418"
+                     loading="lazy"
+                     decoding="async">
+              </div>
+              <div class="oc-detail-body">
+                <span class="oc-detail-tag mono-tag">PANEL 03 &bull; SENSITIVITAS &amp; WARNA</span>
+                <h4 class="oc-detail-title">Gain and White Balance</h4>
+                <p class="oc-detail-text">
+                  Kalibrasi penguatan sinyal sensor (<em>Gain</em> + <em>Auto</em>), pembatas <em>Frame Rate Limit</em>, penyesuaian kurva <em>Gamma</em> (<code>1.00</code>), kompensasi <em>Exp/Gain Shift</em>, serta slider keseimbangan warna <em>W-Red</em> dan <em>W-Blue</em> untuk meredam dominasi warna langit senja.
+                </p>
+              </div>
+            </article>
+          </div>
         </div>
       </div>
     </section>
