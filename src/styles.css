@@ -1585,6 +1585,190 @@ body.drawer-locked {
 }
 
 /* ==========================================================================
+   DEVELOPER & THESIS RESEARCH SECTION
+   ========================================================================== */
+
+.developer-section {
+  background-color: var(--bg-hero);
+  color: var(--text-hero-primary);
+  border-bottom: 1px solid var(--border-hero);
+}
+
+.developer-card {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+  padding: var(--space-2xl);
+  background: linear-gradient(145deg, rgba(18, 27, 38, 0.86), rgba(11, 17, 25, 0.94));
+  border: 1px solid var(--accent-brass-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.55);
+}
+
+.developer-emblem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inline-size: 136px;
+  block-size: 136px;
+  margin-inline: auto;
+  border-radius: var(--radius-md);
+  background-color: rgba(7, 11, 16, 0.72);
+  border: 1px solid rgba(169, 130, 74, 0.30);
+}
+
+.developer-emblem svg {
+  position: absolute;
+  inset: 8px;
+  inline-size: calc(100% - 16px);
+  block-size: calc(100% - 16px);
+}
+
+.developer-monogram {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-hero-primary);
+}
+
+.developer-emblem-tag {
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-brass);
+}
+
+.developer-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.developer-role-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.developer-role-pill {
+  font-family: var(--font-mono);
+  font-size: 0.70rem;
+  letter-spacing: 0.06em;
+  color: var(--accent-brass);
+  background-color: var(--accent-brass-subtle);
+  border: 1px solid var(--accent-brass-border);
+  padding: 3px 10px;
+  border-radius: var(--radius-xs);
+}
+
+.developer-thesis-pill {
+  font-family: var(--font-mono);
+  font-size: 0.70rem;
+  letter-spacing: 0.06em;
+  color: #4ADE80;
+  background-color: rgba(74, 222, 128, 0.10);
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  padding: 3px 10px;
+  border-radius: var(--radius-xs);
+}
+
+.developer-name {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-hero-primary);
+  margin-top: 2px;
+}
+
+.developer-affiliation {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--text-hero-secondary);
+}
+
+.developer-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.developer-bio {
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--text-hero-secondary);
+  max-width: 72ch;
+}
+
+.developer-bio strong {
+  color: var(--text-hero-primary);
+  font-weight: 600;
+}
+
+.developer-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-hero);
+}
+
+.developer-meta-item dt {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-brass);
+  margin-bottom: 4px;
+}
+
+.developer-meta-item dd {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-hero-primary);
+}
+
+.developer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-top: var(--space-xs);
+}
+
+.developer-actions a {
+  min-block-size: 40px;
+}
+
+@container (min-width: 640px) {
+  .developer-card:has(> .media) {
+    grid-template-columns: 152px 1fr;
+    column-gap: var(--space-2xl);
+    row-gap: var(--space-md);
+    align-items: start;
+  }
+
+  .developer-card:has(> .media) > .media {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    margin-inline: 0;
+  }
+
+  .developer-card:has(> .media) > header,
+  .developer-card:has(> .media) > .developer-body,
+  .developer-card:has(> .media) > footer {
+    grid-column: 2;
+  }
+}
+
+/* ==========================================================================
    FOOTER
    ========================================================================== */
 
