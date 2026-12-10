@@ -1072,6 +1072,14 @@ body.drawer-locked {
   background-color: #7C5CFA;
 }
 
+.tab-dot--rgb {
+  background-color: #22C55E;
+}
+
+.tab-dot--mono {
+  background-color: #94A3B8;
+}
+
 .evidence-tab-hint {
   font-size: 0.70rem;
   color: var(--text-muted);
@@ -1204,19 +1212,33 @@ body.drawer-locked {
   outline-offset: 3px;
 }
 
-/* Updated Hotspot Coordinates — Panel 1: Tampilan Utama (Standby, halaman-utama.png) */
+/* Updated Hotspot Coordinates — Panel 1: Dashboard (Standby, display-dash.png) */
 .hotspot-standby-toolbar { top: 9.5%; left: 45%; }
-.hotspot-standby-ephemeris { top: 28%; left: 85%; }
-.hotspot-standby-camera { top: 68%; left: 85%; }
-.hotspot-standby-controls { top: 86%; left: 85%; }
+.hotspot-standby-ephemeris { top: 32%; left: 85%; }
+.hotspot-standby-camera { top: 72%; left: 85%; }
+.hotspot-standby-controls { top: 90%; left: 85%; }
 .hotspot-standby-telemetry { top: 95.5%; left: 38%; }
 
 /* Hotspot Coordinates — Panel 2: Simulasi Deteksi AI (simulasi-detect.png) */
-.hotspot-sim-bbox { top: 44%; left: 45%; }
+.hotspot-sim-bbox { top: 42%; left: 45%; }
 .hotspot-sim-ai-toggle { top: 9.5%; left: 81.5%; }
-.hotspot-sim-osd { top: 15%; left: 38%; }
-.hotspot-sim-synth { top: 68%; left: 85%; }
-.hotspot-sim-status { top: 95.5%; left: 26%; }
+.hotspot-sim-osd { top: 15.5%; left: 52%; }
+.hotspot-sim-synth { top: 48%; left: 85%; }
+.hotspot-sim-status { top: 86%; left: 85%; }
+
+/* Hotspot Coordinates — Panel 3: Kamera QHY183C RGB (display-QHY-RGB.png) */
+.hotspot-rgb-osd { top: 15.5%; left: 48%; }
+.hotspot-rgb-ai { top: 9.5%; left: 81.5%; }
+.hotspot-rgb-driver { top: 26%; left: 85%; }
+.hotspot-rgb-hist { top: 82%; left: 85%; }
+.hotspot-rgb-status { top: 95.5%; left: 40%; }
+
+/* Hotspot Coordinates — Panel 4: Kamera QHY5II-M Mono (display-QHY-MONO.png) */
+.hotspot-mono-osd { top: 12%; left: 48%; }
+.hotspot-mono-driver { top: 22%; left: 85%; }
+.hotspot-mono-hist { top: 72%; left: 85%; }
+.hotspot-mono-log { top: 89%; left: 85%; }
+.hotspot-mono-status { top: 96%; left: 38%; }
 
 .inspector-cards-grid {
   display: grid;
@@ -1282,12 +1304,13 @@ body.drawer-locked {
 
 .oc-detail-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: var(--space-lg);
   align-items: stretch;
 }
 
 .oc-detail-card {
+  grid-column: span 2;
   display: flex;
   flex-direction: column;
   background-color: var(--bg-canvas);
@@ -1296,6 +1319,11 @@ body.drawer-locked {
   overflow: hidden;
   transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, background-color var(--dur-fast) ease;
   will-change: transform;
+}
+
+.oc-detail-card:nth-child(4),
+.oc-detail-card:nth-child(5) {
+  grid-column: span 3;
 }
 
 .oc-detail-card:hover {
@@ -2219,6 +2247,16 @@ html.motion-paused .badge-status-current::before {
   .oc-detail-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .oc-detail-card,
+  .oc-detail-card:nth-child(4),
+  .oc-detail-card:nth-child(5) {
+    grid-column: span 1;
+  }
+
+  .oc-detail-card:nth-child(5) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Tablet Viewports: Balanced 2-Column Hero (768px to 1140px) */
@@ -2553,6 +2591,12 @@ html.motion-paused .badge-status-current::before {
 
   .oc-detail-grid {
     grid-template-columns: 1fr;
+  }
+
+  .oc-detail-card,
+  .oc-detail-card:nth-child(4),
+  .oc-detail-card:nth-child(5) {
+    grid-column: auto;
   }
 
   .oc-detail-media {

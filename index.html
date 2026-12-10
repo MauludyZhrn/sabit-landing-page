@@ -381,28 +381,36 @@
           <div class="section-eyebrow mono-tag">BUKTI PRODUK OTENTIK</div>
           <h2 id="evidence-title" class="section-title">Antarmuka Aplikasi Sabit Desktop</h2>
           <p class="section-desc">
-            Pratinjau langsung antarmuka desktop Sabit <strong>v1.2.6</strong> pada mode <strong>Standby</strong> maupun <strong>Simulasi Deteksi AI (Hilal)</strong>, lengkap dengan panel <em>Observation Controls</em> untuk efemeris toposentris, pemilih resolusi kamera adaptif &amp; eksposur, serta <em>Gain &amp; White Balance</em>. Pilih tampilan di bawah atau klik titik bernomor untuk menelaah fungsi setiap subsistem.
+            Pratinjau langsung antarmuka desktop Sabit <strong>v1.2.6</strong> pada mode <strong>Dashboard (Standby)</strong>, <strong>Simulasi Deteksi AI</strong>, serta uji kamera astronomi nyata <strong>QHY183C (RGB)</strong> dan <strong>QHY5II-M (Mono 16-bit)</strong> lengkap dengan kontrol <em>ASCOM Mount</em> dan <em>Live Histogram</em>. Pilih tab di bawah atau klik titik bernomor untuk menelaah fungsi setiap subsistem.
           </p>
         </div>
 
-        <!-- Accessible Evidence View Switcher (Standby vs Simulasi Deteksi AI) -->
+        <!-- Accessible Evidence View Switcher (4 Authentic Full-Window Views) -->
         <div class="evidence-tabs-wrap">
           <div class="evidence-tablist" role="tablist" aria-label="Mode Pratinjau Antarmuka Sabit">
             <button type="button" role="tab" id="tab-standby" class="evidence-tab" aria-selected="true" tabindex="0" data-panel="panel-standby">
               <span class="tab-dot" aria-hidden="true"></span>
-              <span>Tampilan Utama (Standby)</span>
+              <span>Dashboard (Standby)</span>
             </button>
             <button type="button" role="tab" id="tab-simulasi" class="evidence-tab" aria-selected="false" tabindex="-1" data-panel="panel-simulasi">
               <span class="tab-dot tab-dot--ai" aria-hidden="true"></span>
-              <span>Simulasi Deteksi AI (Hilal)</span>
+              <span>Simulasi Deteksi AI</span>
+            </button>
+            <button type="button" role="tab" id="tab-qhy-rgb" class="evidence-tab" aria-selected="false" tabindex="-1" data-panel="panel-qhy-rgb">
+              <span class="tab-dot tab-dot--rgb" aria-hidden="true"></span>
+              <span>Kamera QHY183C (RGB)</span>
+            </button>
+            <button type="button" role="tab" id="tab-qhy-mono" class="evidence-tab" aria-selected="false" tabindex="-1" data-panel="panel-qhy-mono">
+              <span class="tab-dot tab-dot--mono" aria-hidden="true"></span>
+              <span>Kamera QHY5II-M (Mono)</span>
             </button>
           </div>
-          <span class="evidence-tab-hint mono-tag">Klik tab untuk membandingkan mode standby &amp; deteksi AI aktif</span>
+          <span class="evidence-tab-hint mono-tag">Klik tab untuk membandingkan mode standby, simulasi AI, &amp; kamera QHY nyata</span>
         </div>
 
         <!-- Tab Panels Wrapper (grid stack avoids gap artifacts with hidden=until-found) -->
         <div class="evidence-panels-stack">
-          <!-- TAB PANEL 1: TAMPILAN UTAMA (STANDBY) -->
+          <!-- TAB PANEL 1: DASHBOARD (STANDBY) -->
           <div id="panel-standby" role="tabpanel" aria-labelledby="tab-standby" class="evidence-panel">
             <div class="evidence-panel-inner">
               <div class="screenshot-stage" data-stage-panel="panel-standby">
@@ -412,33 +420,33 @@
                     <span class="window-dot"></span>
                     <span class="window-dot"></span>
                   </div>
-                  <span>Sabit — Automated Precision for Lunar Sighting (Mode Standby)</span>
+                  <span>Sabit — Automated Precision for Lunar Sighting (Dashboard Standby)</span>
                   <span>Qt 6.8 GUI &bull; FITS</span>
                 </div>
 
                 <div class="screenshot-img-wrapper">
-                  <img src="/assets/halaman-utama.png"
-                       alt="Tampilan utama aplikasi desktop Sabit menampilkan Capture Toolbar, AI Sensor OFF, panel Observation Controls (Astronomy and Ephemeris, Camera and Exposure, Gain and White Balance, Image Processing and Stacking, Telescope Mount ASCOM, Live Histogram), dan Status Bar telemetri"
+                  <img src="/assets/display-dash.png"
+                       alt="Tampilan dashboard utama aplikasi desktop Sabit menampilkan Capture Toolbar, AI Sensor OFF, panel Observation Controls (Astronomy and Ephemeris, Camera and Exposure dengan Auto Native Detect, Gain and White Balance), dan Status Bar telemetri"
                        class="screenshot-img"
                        width="2560"
-                       height="1502"
+                       height="1500"
                        loading="lazy"
                        decoding="async">
 
                   <button type="button" class="ui-hotspot hotspot-standby-toolbar active" data-target="card-standby-toolbar" aria-label="Sorot Subsistem 1: Toolbar Akusisi dan Toggle AI Sensor" aria-expanded="true">1</button>
                   <button type="button" class="ui-hotspot hotspot-standby-ephemeris" data-target="card-standby-ephemeris" aria-label="Sorot Subsistem 2: Astronomy and Ephemeris" aria-expanded="false">2</button>
                   <button type="button" class="ui-hotspot hotspot-standby-camera" data-target="card-standby-camera" aria-label="Sorot Subsistem 3: Camera and Exposure" aria-expanded="false">3</button>
-                  <button type="button" class="ui-hotspot hotspot-standby-controls" data-target="card-standby-controls" aria-label="Sorot Subsistem 4: Kontrol Lanjutan, ASCOM Mount, dan Live Histogram" aria-expanded="false">4</button>
+                  <button type="button" class="ui-hotspot hotspot-standby-controls" data-target="card-standby-controls" aria-label="Sorot Subsistem 4: Gain and White Balance" aria-expanded="false">4</button>
                   <button type="button" class="ui-hotspot hotspot-standby-telemetry" data-target="card-standby-telemetry" aria-label="Sorot Subsistem 5: Baris Status Telemetri dan Sistem" aria-expanded="false">5</button>
                 </div>
               </div>
 
-              <div class="inspector-cards-grid" role="region" aria-label="Penjelasan Komponen Tampilan Utama Sabit">
+              <div class="inspector-cards-grid" role="region" aria-label="Penjelasan Komponen Dashboard Standby Sabit">
                 <article id="card-standby-toolbar" class="inspector-card active" tabindex="0" role="button" aria-selected="true" aria-label="Subsistem 1: Toolbar Akusisi, FITS dan AI Sensor">
                   <span class="card-num">1</span>
                   <h3>Toolbar Akusisi, Format .FITS &amp; AI Sensor</h3>
                   <p>
-                    Kontrol <em>Record</em>, <em>Stop</em>, dan <em>Snapshot</em> dengan penamaan target (<em>Hilal</em>), format <code>.fits</code>, batas frame (<em>Limit: 100 Frames</em>), <em>Zoom</em>, <em>Reticle</em>, <em>Grid</em>, serta sakelar cepat <em>AI Sensor</em> dan ambang batas <em>Conf: 0.30</em>.
+                    Kontrol <em>Record</em>, <em>Stop</em>, dan <em>Snapshot</em> dengan penamaan target (<em>Hilal</em>), format <code>.fits</code>, batas frame (<em>Limit: 100 Frames</em>), <em>Zoom</em>, <em>Reticle</em>, <em>Grid</em>, serta sakelar cepat <em>AI Sensor</em> dan ambang <em>Conf: 0.30</em>.
                   </p>
                 </article>
 
@@ -452,17 +460,17 @@
 
                 <article id="card-standby-camera" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 3: Camera and Exposure">
                   <span class="card-num">3</span>
-                  <h3>Camera &amp; Exposure Engine</h3>
+                  <h3>Camera, Resolution &amp; Exposure Engine</h3>
                   <p>
-                    Status driver kamera (ZWO ASI / QHYCCD / UVC / Synthetic), slider eksposur presisi milidetik (<code>100.00 ms</code>), checkbox <em>LX Mode</em> untuk eksposur panjang, dropdown <em>Quick Picks</em> preset, dan mode <em>Auto</em>.
+                    Deteksi resolusi native otomatis (<code>Auto (Native Detect)</code>) dengan indikator <code>Src | Cap</code>, slider eksposur presisi milidetik (<code>100.00 ms</code>), opsi <em>LX Mode</em>, preset <em>Quick Picks</em>, dan toggle <em>Auto</em>.
                   </p>
                 </article>
 
-                <article id="card-standby-controls" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 4: Kontrol Lanjutan, ASCOM Mount, dan Live Histogram">
+                <article id="card-standby-controls" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Subsistem 4: Gain and White Balance">
                   <span class="card-num">4</span>
-                  <h3>Gain/WB, Stacking, ASCOM &amp; Live Histogram</h3>
+                  <h3>Gain, White Balance &amp; Kontrol Akordeon</h3>
                   <p>
-                    Panel akordeon terstruktur pada <em>Observation Controls</em> yang memuat <em>Gain &amp; White Balance</em>, <em>Image Processing &amp; Stacking</em>, <em>Telescope Mount (ASCOM)</em>, dan <em>Live Histogram</em> dengan tombol <em>Reset to Defaults</em>.
+                    Panel akordeon <em>Observation Controls</em> dengan pengatur <em>Gain</em>, <em>Frame Rate Limit</em>, <em>Image Processing &amp; Stacking</em>, <em>Telescope Mount (ASCOM)</em>, <em>Live Histogram</em>, dan tombol <em>Reset to Defaults</em>.
                   </p>
                 </article>
 
@@ -470,7 +478,7 @@
                   <span class="card-num">5</span>
                   <h3>Status Bar Telemetri, Koordinat &amp; Sistem</h3>
                   <p>
-                    Indikator live status kamera (<code>CAM</code>), <em>FPS &amp; Drop frame</em>, status <code>AI</code>, status <code>MNT</code>, koordinat pengamat beserta <code>Alt</code> &amp; waktu UTC, progres perekaman frame (<code>0/100</code>), serta pemantauan RAM &amp; ruang Disk.
+                    Indikator live status kamera (<code>CAM</code>), <em>FPS &amp; Drop frame</em>, status <code>AI</code>, status <code>MNT</code>, koordinat pengamat beserta <code>Alt</code> &amp; UTC, progres frame (<code>0/100</code>), serta pemantauan RAM &amp; Disk.
                   </p>
                 </article>
               </div>
@@ -487,33 +495,33 @@
                     <span class="window-dot"></span>
                     <span class="window-dot"></span>
                   </div>
-                  <span>Sabit — Mode Simulasi Deteksi AI Aktif (Sabit Synthetic Color Camera)</span>
+                  <span>Sabit — Mode Simulasi Deteksi AI Aktif (Synthetic Color Camera RGGB)</span>
                   <span>AI: ACTIVE &bull; ONNX</span>
                 </div>
 
                 <div class="screenshot-img-wrapper">
                   <img src="/assets/simulasi-detect.png"
-                       alt="Tampilan simulasi deteksi AI Sabit dengan AI Sensor ON, kamera sintetis berwarna RGGB 1280x720 pada 8.9 FPS, bounding box deteksi Hilal 81.6 persen beserta label koordinat Ephem Alt -39.58 derajat Az 81.31 derajat"
+                       alt="Tampilan simulasi deteksi AI Sabit dengan AI Sensor ON Conf 0.75, Synthetic Color Camera RGGB 1280x720 pada 8.3 FPS, bounding box deteksi Hilal 87.1 persen dengan Ephem Alt -53.30 derajat Az 155.66 derajat, serta Live Histogram RGB"
                        class="screenshot-img"
                        width="2560"
-                       height="1504"
+                       height="1500"
                        loading="lazy"
                        decoding="async">
 
-                  <button type="button" class="ui-hotspot hotspot-sim-bbox active" data-target="card-sim-bbox" aria-label="Sorot Deteksi 1: Bounding Box Hilal dan Proyeksi Alt/Az" aria-expanded="true">1</button>
-                  <button type="button" class="ui-hotspot hotspot-sim-ai-toggle" data-target="card-sim-ai-toggle" aria-label="Sorot Deteksi 2: Sakelar AI Sensor ON dan Ambang Confidence" aria-expanded="false">2</button>
+                  <button type="button" class="ui-hotspot hotspot-sim-bbox active" data-target="card-sim-bbox" aria-label="Sorot Deteksi 1: Bounding Box Hilal 87.1 persen dan Proyeksi Alt/Az" aria-expanded="true">1</button>
+                  <button type="button" class="ui-hotspot hotspot-sim-ai-toggle" data-target="card-sim-ai-toggle" aria-label="Sorot Deteksi 2: Sakelar AI Sensor ON dan Conf 0.75" aria-expanded="false">2</button>
                   <button type="button" class="ui-hotspot hotspot-sim-osd" data-target="card-sim-osd" aria-label="Sorot Deteksi 3: Overlay OSD Sensor dan Suhu Kamera" aria-expanded="false">3</button>
-                  <button type="button" class="ui-hotspot hotspot-sim-synth" data-target="card-sim-synth" aria-label="Sorot Deteksi 4: Sabit Synthetic Color Camera dan Gain" aria-expanded="false">4</button>
-                  <button type="button" class="ui-hotspot hotspot-sim-status" data-target="card-sim-status" aria-label="Sorot Deteksi 5: Status Bar AI ACTIVE dan 8.9 FPS" aria-expanded="false">5</button>
+                  <button type="button" class="ui-hotspot hotspot-sim-synth" data-target="card-sim-synth" aria-label="Sorot Deteksi 4: Synthetic Color Camera RGGB dan Gain/WB" aria-expanded="false">4</button>
+                  <button type="button" class="ui-hotspot hotspot-sim-status" data-target="card-sim-status" aria-label="Sorot Deteksi 5: Live Histogram RGB dan Status Bar AI ACTIVE" aria-expanded="false">5</button>
                 </div>
               </div>
 
               <div class="inspector-cards-grid" role="region" aria-label="Penjelasan Komponen Mode Simulasi Deteksi AI Sabit">
-                <article id="card-sim-bbox" class="inspector-card active" tabindex="0" role="button" aria-selected="true" aria-label="Deteksi 1: Bounding Box Hilal 81.6 persen dan Ephem Alt/Az">
+                <article id="card-sim-bbox" class="inspector-card active" tabindex="0" role="button" aria-selected="true" aria-label="Deteksi 1: Bounding Box Hilal 87.1 persen dan Ephem Alt/Az">
                   <span class="card-num">1</span>
                   <h3>Bounding Box Hilal &amp; Proyeksi Alt/Az</h3>
                   <p>
-                    Model ONNX menandai kandidat sabit bulan secara real-time dengan skor kepercayaan (<code>Hilal 81.6%</code>) serta anotasi koordinat langsung pada kotak deteksi (<code>Ephem Alt -39.58° Az 81.31°</code>).
+                    Model ONNX menandai kandidat sabit bulan secara real-time dengan skor kepercayaan (<code>Hilal 87.1%</code>) serta anotasi koordinat langsung pada kotak deteksi (<code>Ephem Alt -53.30° Az 155.66°</code>).
                   </p>
                 </article>
 
@@ -521,7 +529,7 @@
                   <span class="card-num">2</span>
                   <h3>AI Sensor: ON &amp; Ambang Confidence</h3>
                   <p>
-                    Aktivasi inferensi AI langsung dari toolbar utama dengan kontrol nilai <em>Conf</em> (misal <code>0.30</code>) untuk menyaring deteksi palsu pada kondisi langit senja yang bervariasi.
+                    Aktivasi inferensi AI langsung dari toolbar utama dengan kontrol nilai <em>Conf</em> (seperti <code>0.75</code> untuk model ringan atau <code>0.30</code> untuk sensitivitas tinggi) guna menyaring deteksi palsu saat langit senja.
                   </p>
                 </article>
 
@@ -529,23 +537,173 @@
                   <span class="card-num">3</span>
                   <h3>Live Viewport OSD Telemetri</h3>
                   <p>
-                    Menampilkan informasi teknis frame langsung di sudut viewport: resolusi (<code>1280x720</code>), eksposur (<code>100.0ms</code>), gain (<code>G:100</code>), binning (<code>B:1x1</code>), laju frame (<code>8.9 FPS</code>), suhu sensor (<code>24.5°C</code>), dan mode <code>Fit</code>.
+                    Informasi teknis langsung di viewport: <code>Src:1280x720@10fps | Cap:1280x720</code>, eksposur <code>100.0ms</code>, gain <code>G:100</code>, binning <code>B:1x1</code>, <code>8.3 FPS</code>, suhu <code>24.5°C</code>, dan mode <code>Fit</code>.
                   </p>
                 </article>
 
-                <article id="card-sim-synth" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Deteksi 4: Sabit Synthetic Color Camera">
+                <article id="card-sim-synth" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Deteksi 4: Synthetic Color Camera RGGB dan Gain/WB">
                   <span class="card-num">4</span>
-                  <h3>Sabit Synthetic Color Camera (Simulasi)</h3>
+                  <h3>Synthetic Color Camera (RGGB) &amp; Gain/WB</h3>
                   <p>
-                    Kamera sintetis bawaan (<code>Color RGGB | HW-Exp | 1280x720</code>) untuk menguji alur observasi, kalibrasi eksposur, <em>Gain</em> (<code>100.0</code>), dan validasi deteksi AI secara offline sebelum turun ke lapangan.
+                    Kamera sintetis bawaan (<code>RGGB16 | HW-Exp</code>) untuk menguji kalibrasi eksposur, <em>Gain</em> (<code>100</code>), <em>Gamma Auto</em>, dan keseimbangan warna <em>W-Red / W-Blue</em> secara offline sebelum observasi lapangan.
                   </p>
                 </article>
 
-                <article id="card-sim-status" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Deteksi 5: Baris Status AI ACTIVE">
+                <article id="card-sim-status" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="Deteksi 5: Live Histogram RGB dan Status Bar AI ACTIVE">
                   <span class="card-num">5</span>
-                  <h3>Telemetry Bar: AI Active &amp; Zero Drop</h3>
+                  <h3>Live Histogram RGB &amp; Status AI: ACTIVE</h3>
                   <p>
-                    Memantau aliran data stabil dari <code>CAM: Sabit Synth</code> pada <code>8.9 FPS | Drop: 0</code>, indikator <code>AI: ACTIVE</code>, lokasi pengamat, dan penggunaan memori secara berkelanjutan.
+                    Grafik kanal warna real-time (<code>R6 G5 B13</code>) lengkap dengan kurva stretch MTF, dipadukan status bar <code>8.3 FPS | Drop: 0</code> dan indikator <code>AI: ACTIVE</code>.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB PANEL 3: KAMERA QHY183C (RGB) -->
+          <div id="panel-qhy-rgb" role="tabpanel" aria-labelledby="tab-qhy-rgb" class="evidence-panel" hidden="until-found">
+            <div class="evidence-panel-inner">
+              <div class="screenshot-stage" data-stage-panel="panel-qhy-rgb">
+                <div class="screenshot-window-bar">
+                  <div class="window-dots" aria-hidden="true">
+                    <span class="window-dot"></span>
+                    <span class="window-dot"></span>
+                    <span class="window-dot"></span>
+                  </div>
+                  <span>Sabit — Uji Hardware Kamera QHYCCD QHY183C (Color RGGB • 5544×3684)</span>
+                  <span>QHY183C &bull; MNT LIVE</span>
+                </div>
+
+                <div class="screenshot-img-wrapper">
+                  <img src="/assets/display-QHY-RGB.png"
+                       alt="Tangkapan langsung Sabit terhubung ke kamera astrofotografi QHYCCD QHY183C Color RGGB resolusi penuh 5544x3684 pada 90ms dan 35.3 derajat Celcius dengan ASCOM Mount aktif di Alt +15.7 derajat Az 243.6 derajat serta Live Histogram RGB"
+                       class="screenshot-img"
+                       width="2560"
+                       height="1504"
+                       loading="lazy"
+                       decoding="async">
+
+                  <button type="button" class="ui-hotspot hotspot-rgb-osd active" data-target="card-rgb-osd" aria-label="Sorot QHY RGB 1: OSD Resolusi Penuh 5544x3684 dan Suhu Sensor" aria-expanded="true">1</button>
+                  <button type="button" class="ui-hotspot hotspot-rgb-ai" data-target="card-rgb-ai" aria-label="Sorot QHY RGB 2: AI Sensor ON dan Perekaman 10 Frame FITS" aria-expanded="false">2</button>
+                  <button type="button" class="ui-hotspot hotspot-rgb-driver" data-target="card-rgb-driver" aria-label="Sorot QHY RGB 3: Driver Native QHYCCD QHY183C dan Eksposur" aria-expanded="false">3</button>
+                  <button type="button" class="ui-hotspot hotspot-rgb-hist" data-target="card-rgb-hist" aria-label="Sorot QHY RGB 4: Live Histogram Kanal R49 G40 B56" aria-expanded="false">4</button>
+                  <button type="button" class="ui-hotspot hotspot-rgb-status" data-target="card-rgb-status" aria-label="Sorot QHY RGB 5: Status Bar QHY183C, ASCOM Mount, dan 10/10 Frames" aria-expanded="false">5</button>
+                </div>
+              </div>
+
+              <div class="inspector-cards-grid" role="region" aria-label="Penjelasan Uji Hardware Kamera QHY183C RGB">
+                <article id="card-rgb-osd" class="inspector-card active" tabindex="0" role="button" aria-selected="true" aria-label="QHY RGB 1: OSD Resolusi Penuh 20MP">
+                  <span class="card-num">1</span>
+                  <h3>Akuisisi Resolusi Penuh 5544×3684 (20 MP)</h3>
+                  <p>
+                    OSD live menampilkan tangkapan resolusi penuh <code>Src:5544x3684 | Cap:5544x3684</code> pada eksposur <code>90.0ms</code>, <code>G:4</code>, <code>B:1x1</code>, <code>1.4 FPS</code>, dan pembacaan suhu sensor <code>35.3°C</code>.
+                  </p>
+                </article>
+
+                <article id="card-rgb-ai" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="QHY RGB 2: AI Sensor ON dan Batch FITS">
+                  <span class="card-num">2</span>
+                  <h3>AI Sensor: ON &amp; Perekaman Batch .FITS</h3>
+                  <p>
+                    Inferensi AI aktif secara paralel saat merekam burst <code>10 Frames</code> dalam format <code>.fits</code> tanpa mengubah nilai piksel mentah sensor berwarna RGGB.
+                  </p>
+                </article>
+
+                <article id="card-rgb-driver" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="QHY RGB 3: Driver Native QHY183C">
+                  <span class="card-num">3</span>
+                  <h3>Integrasi SDK Native QHYCCD QHY183C</h3>
+                  <p>
+                    Terdeteksi langsung melalui <code>qhyccd.dll</code> sebagai <code>QHYCCD QHY183C [QHY | Color (RGGB)]</code> dengan kontrol eksposur <code>90.00 ms</code>, <code>Gain 4.0</code>, dan penyeimbangan <em>W-Red / W-Blue</em>.
+                  </p>
+                </article>
+
+                <article id="card-rgb-hist" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="QHY RGB 4: Live Histogram RGB">
+                  <span class="card-num">4</span>
+                  <h3>Live Histogram 3-Kanal RGB</h3>
+                  <p>
+                    Memantau distribusi intensitas warna langit senja (<code>R49 G40 B56</code>) secara real-time dengan garis stretch kuning MTF dan kontrol cepat di sisi kanan histogram.
+                  </p>
+                </article>
+
+                <article id="card-rgb-status" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="QHY RGB 5: Status Bar Mount ASCOM dan Frames">
+                  <span class="card-num">5</span>
+                  <h3>Sinkronisasi ASCOM Mount &amp; Zero Drop</h3>
+                  <p>
+                    Status bar menampilkan koneksi live <code>CAM: QHYCCD QHY183C</code> (<code>Drop: 0</code>), posisi teleskop <code>MNT: +15.7° / 243.6°</code>, posisi efemeris <code>Alt 15.8°</code>, serta progres <code>Frames: 10/10</code>.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB PANEL 4: KAMERA QHY5II-M (MONO 16-BIT) -->
+          <div id="panel-qhy-mono" role="tabpanel" aria-labelledby="tab-qhy-mono" class="evidence-panel" hidden="until-found">
+            <div class="evidence-panel-inner">
+              <div class="screenshot-stage" data-stage-panel="panel-qhy-mono">
+                <div class="screenshot-window-bar">
+                  <div class="window-dots" aria-hidden="true">
+                    <span class="window-dot"></span>
+                    <span class="window-dot"></span>
+                    <span class="window-dot"></span>
+                  </div>
+                  <span>Sabit — Uji Hardware Kamera QHYCCD QHY5II-M (Mono 16-bit &amp; GoTo Moon Log)</span>
+                  <span>QHY5II-M &bull; MONO 16-BIT</span>
+                </div>
+
+                <div class="screenshot-img-wrapper">
+                  <img src="/assets/display-QHY-MONO.png"
+                       alt="Tangkapan langsung Sabit terhubung ke kamera monokrom QHYCCD QHY5II-M 1280x1024 Mono 16-bit pada 78ms dan 5.7 FPS dengan Live Histogram, ASCOM Mount di Alt +4.6 derajat Az 242.8 derajat, serta System Log GoTo Moon"
+                       class="screenshot-img"
+                       width="2560"
+                       height="1598"
+                       loading="lazy"
+                       decoding="async">
+
+                  <button type="button" class="ui-hotspot hotspot-mono-osd active" data-target="card-mono-osd" aria-label="Sorot QHY Mono 1: OSD Sensor Monokrom 1280x1024 pada 5.7 FPS" aria-expanded="true">1</button>
+                  <button type="button" class="ui-hotspot hotspot-mono-driver" data-target="card-mono-driver" aria-label="Sorot QHY Mono 2: Driver QHY5II-M Mono 16-bit dan Eksposur 78ms" aria-expanded="false">2</button>
+                  <button type="button" class="ui-hotspot hotspot-mono-hist" data-target="card-mono-hist" aria-label="Sorot QHY Mono 3: Live Histogram Monokrom" aria-expanded="false">3</button>
+                  <button type="button" class="ui-hotspot hotspot-mono-log" data-target="card-mono-log" aria-label="Sorot QHY Mono 4: System Log AI Sensor dan Mount GoTo Moon" aria-expanded="false">4</button>
+                  <button type="button" class="ui-hotspot hotspot-mono-status" data-target="card-mono-status" aria-label="Sorot QHY Mono 5: Status Bar QHY5II-M dan Mount Alt +4.6 derajat" aria-expanded="false">5</button>
+                </div>
+              </div>
+
+              <div class="inspector-cards-grid" role="region" aria-label="Penjelasan Uji Hardware Kamera QHY5II-M Monokrom">
+                <article id="card-mono-osd" class="inspector-card active" tabindex="0" role="button" aria-selected="true" aria-label="QHY Mono 1: OSD Sensor Monokrom 16-bit">
+                  <span class="card-num">1</span>
+                  <h3>Stream Monokrom 1280×1024 pada 5.7 FPS</h3>
+                  <p>
+                    OSD live menampilkan stream <code>Src:1280x1024 | Cap:1280x1024</code>, eksposur <code>78.0ms</code>, <code>G:16</code>, binning <code>B:1x1</code>, laju <code>5.7 FPS</code>, dan skala tampilan <code>0.7x</code>.
+                  </p>
+                </article>
+
+                <article id="card-mono-driver" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="QHY Mono 2: Driver QHY5II-M Mono 16-bit">
+                  <span class="card-num">2</span>
+                  <h3>Driver QHY5II-M (Mono 16-bit • HW-Exp)</h3>
+                  <p>
+                    Pengaturan eksposur perangkat keras <code>78.00 ms</code>, <code>Gain 16.0</code>, dan penyesuaian kurva <code>Gamma 0.62</code> untuk meningkatkan kontras luminansi pada kamera monokrom.
+                  </p>
+                </article>
+
+                <article id="card-mono-hist" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="QHY Mono 3: Live Histogram Monokrom">
+                  <span class="card-num">3</span>
+                  <h3>Live Histogram &amp; Stretch Kontras</h3>
+                  <p>
+                    Menampilkan kurva distribusi luminansi 16-bit secara langsung dengan indikator ambang batas untuk mencegah saturasi langit senja dekat ufuk.
+                  </p>
+                </article>
+
+                <article id="card-mono-log" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="QHY Mono 4: System Log GoTo Moon">
+                  <span class="card-num">4</span>
+                  <h3>Live System Log &amp; Audit GoTo Moon</h3>
+                  <p>
+                    Mencatat jejak operasi secara kronologis: aktivasi <code>AI Sensor (continuous bounding box logging)</code> serta perintah <code>[Mount] GoTo Moon initiated -&gt; Alt +4.760 deg, Az 242.807 deg</code>.
+                  </p>
+                </article>
+
+                <article id="card-mono-status" class="inspector-card" tabindex="0" role="button" aria-selected="false" aria-label="QHY Mono 5: Status Bar QHY5II-M">
+                  <span class="card-num">5</span>
+                  <h3>Telemetry Bar: Mount Tracking &amp; Capture</h3>
+                  <p>
+                    Menampilkan <code>CAM: QHYCCD QHY5II-M</code> (<code>5.7 FPS | Drop: 0</code>), <code>AI: ACTIVE</code>, <code>MNT: +4.6° / 242.8°</code>, progres <code>Frames: 10/10</code>, serta kapasitas RAM &amp; Disk.
                   </p>
                 </article>
               </div>
@@ -553,13 +711,13 @@
           </div>
         </div>
 
-        <!-- DETAIL PANEL OBSERVATION CONTROLS (3 AUTHENTIC PANEL CROPS) -->
+        <!-- DETAIL PANEL OBSERVATION CONTROLS (5 AUTHENTIC PANEL CROPS) -->
         <div class="oc-details-section">
           <div class="oc-details-header">
             <div class="section-eyebrow mono-tag">DETAIL PANEL OBSERVATION CONTROLS</div>
-            <h3 class="oc-details-title">Eksplorasi Panel Kontrol Instrumen Sabit</h3>
+            <h3 class="oc-details-title">Eksplorasi 5 Modul Kontrol Instrumen Sabit</h3>
             <p class="oc-details-desc">
-              Tangkapan dekat tiga modul inti pada sidebar kanan <em>Observation Controls</em> yang digunakan pengamat selama sesi rukyatul hilal berlangsung.
+              Tangkapan dekat lima modul inti pada sidebar kanan <em>Observation Controls</em> yang mengintegrasikan efemeris, kamera, koreksi warna, mount teleskop ASCOM, hingga histogram real-time.
             </p>
           </div>
 
@@ -568,10 +726,10 @@
             <article class="oc-detail-card">
               <div class="oc-detail-media">
                 <img src="/assets/oc-data-ephem.png"
-                     alt="Detail panel Astronomy and Ephemeris pada Sabit menampilkan Gregorian Date, Hijri Calendar UTC, Moon Alt/Az, Sun Alt/Az, Elongation/Age, Illumination, dan Visibility Status MABIMS"
+                     alt="Detail panel Astronomy and Ephemeris pada Sabit menampilkan Gregorian Date WIB, Hijri Calendar UTC, Moon Alt/Az, Sun Alt/Az, Elongation/Age, Illumination, Visibility Status MABIMS, dan Location"
                      class="oc-detail-img"
-                     width="722"
-                     height="626"
+                     width="732"
+                     height="622"
                      loading="lazy"
                      decoding="async">
               </div>
@@ -579,7 +737,7 @@
                 <span class="oc-detail-tag mono-tag">PANEL 01 &bull; EFEMERIS TOPOSENTRIS</span>
                 <h4 class="oc-detail-title">Astronomy and Ephemeris</h4>
                 <p class="oc-detail-text">
-                  Menyajikan jam Gregorian lokal (WIB) dan Kalender Hijriah + UTC, koordinat toposentris <em>Moon Alt/Az</em> &amp; <em>Sun Alt/Az</em>, sudut <em>Elongation</em>, umur bulan (<em>Age</em>), persentase <em>Illumination</em>, serta evaluasi status visibilitas MABIMS beserta tombol <em>Location</em>.
+                  Menyajikan jam Gregorian lokal (WIB) dan Kalender Hijriah + UTC, koordinat toposentris <em>Moon Alt/Az</em> &amp; <em>Sun Alt/Az</em>, <em>Elongation / Age</em>, persentase <em>Illumination</em>, serta evaluasi status MABIMS dan tombol <em>Location</em>.
                 </p>
               </div>
             </article>
@@ -588,10 +746,10 @@
             <article class="oc-detail-card">
               <div class="oc-detail-media">
                 <img src="/assets/oc-camera-exp.png"
-                     alt="Detail panel Camera and Exposure pada Sabit menampilkan status Driver, kontrol Exposure 100.00 ms dengan slider, LX Mode, Quick Picks preset, dan Auto"
+                     alt="Detail panel Camera and Exposure pada Sabit menampilkan status Driver, Resolution Auto Native Detect, Src Cap, kontrol Exposure 100.00 ms dengan slider, LX Mode, Quick Picks preset, dan Auto"
                      class="oc-detail-img"
-                     width="724"
-                     height="264"
+                     width="740"
+                     height="374"
                      loading="lazy"
                      decoding="async">
               </div>
@@ -599,7 +757,7 @@
                 <span class="oc-detail-tag mono-tag">PANEL 02 &bull; AKUSISI &amp; EKSPOSUR</span>
                 <h4 class="oc-detail-title">Camera and Exposure</h4>
                 <p class="oc-detail-text">
-                  Menampilkan status driver sensor aktif, kontrol eksposur numerik dan slider presisi hingga skala milidetik (<code>100.00 ms</code>), opsi <em>LX Mode</em> untuk eksposur panjang, daftar <em>Quick Picks</em> preset lapangan, serta checkbox <em>Auto</em>.
+                  Status driver sensor, pemilih resolusi <code>Auto (Native Detect)</code> dengan telemetri <code>Src | Cap</code>, kontrol eksposur presisi milidetik (<code>100.00 ms</code>), opsi <em>LX Mode</em>, preset <em>Quick Picks</em>, dan checkbox <em>Auto</em>.
                 </p>
               </div>
             </article>
@@ -608,10 +766,10 @@
             <article class="oc-detail-card">
               <div class="oc-detail-media">
                 <img src="/assets/oc-gain-wb.png"
-                     alt="Detail panel Gain and White Balance pada Sabit menampilkan slider Gain, Auto, Frame Rate Limit, Gamma, Exp/Gain Shift, W-Red, dan W-Blue"
+                     alt="Detail panel Gain and White Balance pada Sabit menampilkan slider Gain, Auto, Frame Rate Limit, Gamma Auto, Exp/Gain Shift, W-Red, dan W-Blue"
                      class="oc-detail-img"
-                     width="730"
-                     height="418"
+                     width="738"
+                     height="408"
                      loading="lazy"
                      decoding="async">
               </div>
@@ -619,7 +777,47 @@
                 <span class="oc-detail-tag mono-tag">PANEL 03 &bull; SENSITIVITAS &amp; WARNA</span>
                 <h4 class="oc-detail-title">Gain and White Balance</h4>
                 <p class="oc-detail-text">
-                  Kalibrasi penguatan sinyal sensor (<em>Gain</em> + <em>Auto</em>), pembatas <em>Frame Rate Limit</em>, penyesuaian kurva <em>Gamma</em> (<code>1.00</code>), kompensasi <em>Exp/Gain Shift</em>, serta slider keseimbangan warna <em>W-Red</em> dan <em>W-Blue</em> untuk meredam dominasi warna langit senja.
+                  Kalibrasi penguatan sinyal (<em>Gain</em> + <em>Auto</em>), <em>Frame Rate Limit</em>, penyesuaian kurva <em>Gamma</em> dengan tombol <em>Auto</em>, <em>Exp/Gain Shift</em>, serta slider <em>W-Red</em> dan <em>W-Blue</em> untuk koreksi warna langit senja.
+                </p>
+              </div>
+            </article>
+
+            <!-- Panel Crop 4: Telescope Mount (ASCOM) -->
+            <article class="oc-detail-card">
+              <div class="oc-detail-media">
+                <img src="/assets/oc-tele-mount.png"
+                     alt="Detail panel Telescope Mount ASCOM pada Sabit menampilkan pemilih driver ASCOM iOptron CEM60/iEQ45Pro, Rescan, Setup, Connect Mount, Mount Pointing Alt/Az, Equatorial RA/Dec, BBox Mode Ephem-Sync, GoTo Moon, Sync Moon, Tracking, dan STOP"
+                     class="oc-detail-img"
+                     width="730"
+                     height="610"
+                     loading="lazy"
+                     decoding="async">
+              </div>
+              <div class="oc-detail-body">
+                <span class="oc-detail-tag mono-tag">PANEL 04 &bull; KONTROL MOUNTING TELESKOP</span>
+                <h4 class="oc-detail-title">Telescope Mount (ASCOM)</h4>
+                <p class="oc-detail-text">
+                  Pemilih driver <code>ASCOM</code> (seperti <em>iOptron CEM60/iEQ45Pro</em>) dengan tombol <em>Rescan</em>, <em>Setup</em>, &amp; <em>Connect Mount</em>, pembacaan live <em>Mount Pointing (Alt/Az)</em> dan <em>Equatorial (RA/Dec)</em>, indikator <code>BBox Mode: Ephem-Sync</code>, serta perintah <em>GoTo Moon</em>, <em>Sync Moon</em>, <em>Tracking</em>, dan <em>STOP</em>.
+                </p>
+              </div>
+            </article>
+
+            <!-- Panel Crop 5: Live Histogram -->
+            <article class="oc-detail-card">
+              <div class="oc-detail-media">
+                <img src="/assets/oc-hist.png"
+                     alt="Detail panel Live Histogram pada Sabit menampilkan grafik kurva stretch kontras MTF real-time beserta 6 tombol kontrol cepat untuk aktivasi, auto-stretch, kunci rentang, reset, dan simpan"
+                     class="oc-detail-img"
+                     width="734"
+                     height="248"
+                     loading="lazy"
+                     decoding="async">
+              </div>
+              <div class="oc-detail-body">
+                <span class="oc-detail-tag mono-tag">PANEL 05 &bull; ANALISIS INTENSITAS PIKSEL</span>
+                <h4 class="oc-detail-title">Live Histogram</h4>
+                <p class="oc-detail-text">
+                  Kurva distribusi intensitas piksel dan garis transfer kontras MTF secara real-time, dilengkapi enam kontrol cepat di sisi kanan untuk aktivasi, <em>auto-stretch</em>, penguncian skala, reset kurva, dan penyimpanan profil tampilan.
                 </p>
               </div>
             </article>
