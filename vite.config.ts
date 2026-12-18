@@ -7,7 +7,7 @@ export default defineConfig({
     outDir: 'dist',
     assetsDir: 'assets-build',
     target: 'es2022',
-    sourcemap: true
+    sourcemap: false
   },
   server: {
     port: 5173,
